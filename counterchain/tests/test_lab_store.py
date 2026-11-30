@@ -154,6 +154,9 @@ class LabStoreTests(unittest.TestCase):
         legacy = Path(self.directory.name) / "unbound.sqlite"
         with sqlite3.connect(legacy) as db:
             db.execute("CREATE TABLE existing(id INTEGER)")
+        # sqlite3.connect uses the process umask; CI may create this fixture
+        # as 0644. Keep it private so this assertion tests domain binding.
+        legacy.chmod(0o600)
         with self.assertRaises(LabStoreError) as unbound:
             LabStore(legacy, security_domain="lab-exercise")
         self.assertEqual(unbound.exception.code, "domain_mismatch")
