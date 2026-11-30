@@ -1,0 +1,27 @@
+{
+  "namespace": "citadel-mission-a",
+  "security_domain": "mission-a",
+  "lab_security_domain": "lab-mission-a",
+  "image": "registry.example.invalid/citadel@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "image_pull_secret": null,
+  "storage_class": "replace-with-rwop-csi",
+  "storage_size": "20Gi",
+  "client_namespaces": ["citadel-mission-a"],
+  "stores": {
+    "incident": true,
+    "rapid": true,
+    "boundarywatch": true,
+    "lab": true,
+    "dossier": true
+  },
+  "identities": {
+    "approver_id": "mission-a-approver",
+    "verifier_id": "mission-a-verifier",
+    "ingest_id": "mission-a-collector",
+    "dossier_collector_id": "mission-a-dossier-collector",
+    "dossier_reviewer_id": "mission-a-dossier-reviewer"
+  },
+  "run_as_user": 10001,
+  "fs_group": 10001,
+  "secret_revision": "v1"
+}

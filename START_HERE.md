@@ -11,6 +11,13 @@ presentation. Extract the downloaded archive and open its
 `CyberSentinel-CounterChain` folder. On **tested Linux**, run
 `START_CITADEL.sh` (your file manager may offer **Run as Program**). It starts
 a loopback browser console backed by the actual CounterChain case engine.
+
+For an airgapped service pilot, start with [the deployment runbook](deploy/README.md)
+and [security acceptance gates](deploy/SECURITY_ACCEPTANCE.md). The single-pod
+8443 manifest and the [partitioned fanout exercise](deploy/SHARDED_REFERENCE.md)
+are separate reference paths. The fanout path gives CyberSentinel nine
+sharded read-only tools over MCP or a dedicated HTTPS gateway; its local
+SQLite journal is not a replicated production broker.
 Choose a local, authorized telemetry export and its explicit mapping profile;
 the console shows event and source counts, feed-coverage unknowns, behavioral
 cases, cited evidence, competing explanations, and the bounded case brief

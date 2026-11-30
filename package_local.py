@@ -72,6 +72,14 @@ def build(name: str, package: str) -> None:
                 shutil.copy2(starter, bundle / starter_name)
             # One deployable bundle exposes both defensive read namespaces on 8443.
             copy_sources(ROOT / "boundarywatch", bundle / "boundarywatch")
+            # Include the offline service manifests and acceptance runbooks in
+            # the combined program so START_HERE links remain usable after a
+            # release is installed without the source repository.
+            deploy_sources = ROOT / "deploy"
+            if deploy_sources.exists() or deploy_sources.is_symlink():
+                if deploy_sources.is_symlink() or not deploy_sources.is_dir():
+                    raise ValueError("Deployment source must be a regular directory")
+                copy_sources(deploy_sources, bundle / "deploy")
             # All third-party ARTEX source material, including its verifier,
             # is distributed in a separate optional sibling archive. Nothing
             # may be added to this verified runtime directory after packaging.

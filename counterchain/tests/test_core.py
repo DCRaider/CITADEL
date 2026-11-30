@@ -10,6 +10,7 @@ import sqlite3
 import stat
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from counterchain.core import (
     CounterChain, CounterChainError, MAX_CASE_RESPONSE_BYTES, REQUIRED_RECOVERY_CHECKS,
@@ -181,6 +182,53 @@ class CoreBoundaryTests(unittest.TestCase):
         with self.assertRaises(CounterChainError) as denied_write:
             self.chain.ingest_events(rows("demo_microsoft_events.jsonl"))
         self.assertEqual(denied_write.exception.code, "domain_mismatch")
+
+    def test_read_only_reader_rejects_replaced_same_domain_database(self) -> None:
+        self._load()
+        reader = CounterChain(self.db, read_only=True, security_domain="mission-test")
+        self.assertEqual(reader.list_incidents()["total"], 2)
+        replacement_path = Path(self.tempdir.name) / "replacement.sqlite"
+        replacement = CounterChain(replacement_path, security_domain="mission-test")
+        replacement.ingest_events(rows("demo_microsoft_events.jsonl"))
+        self.assertEqual(replacement.list_incidents()["total"], 1)
+        os.replace(replacement_path, self.db)
+
+        with self.assertRaises(CounterChainError) as replaced:
+            reader.list_incidents()
+        self.assertEqual(replaced.exception.code, "storage")
+        self.assertIn("path changed", str(replaced.exception))
+        # A newly opened same-domain reader is allowed, so the journal must
+        # verify its older pinned fingerprint at gateway startup.
+        self.assertEqual(CounterChain(
+            self.db, read_only=True, security_domain="mission-test"
+        ).list_incidents()["total"], 1)
+
+    def test_read_only_reader_detects_swap_during_open(self) -> None:
+        self._load()
+        reader = CounterChain(self.db, read_only=True, security_domain="mission-test")
+        replacement_path = Path(self.tempdir.name) / "replacement.sqlite"
+        replacement = CounterChain(replacement_path, security_domain="mission-test")
+        replacement.ingest_events(rows("demo_microsoft_events.jsonl"))
+        original_connect = sqlite3.connect
+
+        def swap_then_connect(*args, **kwargs):
+            os.replace(replacement_path, self.db)
+            return original_connect(*args, **kwargs)
+
+        with patch("counterchain.core.sqlite3.connect", side_effect=swap_then_connect):
+            with self.assertRaises(CounterChainError) as replaced:
+                reader.list_incidents()
+        self.assertEqual(replaced.exception.code, "storage")
+        self.assertIn("path changed", str(replaced.exception))
+
+    def test_reader_connect_failure_has_storage_error(self) -> None:
+        self._load()
+        reader = CounterChain(self.db, read_only=True, security_domain="mission-test")
+        with patch("counterchain.core.sqlite3.connect",
+                   side_effect=sqlite3.OperationalError("unable to open")):
+            with self.assertRaises(CounterChainError) as unavailable:
+                reader.list_incidents()
+        self.assertEqual(unavailable.exception.code, "storage")
 
     def test_incident_store_requires_private_directory_and_file(self) -> None:
         public = Path(self.tempdir.name) / "public"

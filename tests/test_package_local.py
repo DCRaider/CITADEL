@@ -19,6 +19,8 @@ class PackageBuildTests(unittest.TestCase):
             (root / "counterchain" / "module.py").write_text("safe\n", encoding="utf-8")
             (root / "boundarywatch").mkdir()
             (root / "boundarywatch" / "module.py").write_text("safe\n", encoding="utf-8")
+            (root / "deploy").mkdir()
+            (root / "deploy" / "README.md").write_text("offline deploy\n", encoding="utf-8")
             (root / "START_HERE.md").write_text("start\n", encoding="utf-8")
             (root / "OPEN_DEMO.html").write_text(
                 "<!doctype html><title>offline</title>\n", encoding="utf-8"
@@ -45,6 +47,10 @@ class PackageBuildTests(unittest.TestCase):
             self.assertIn("  OPEN_DEMO.html\n",
                           (bundle / "SHA256SUMS").read_text(encoding="utf-8"))
             self.assertFalse((bundle / "reference_artifacts").exists())
+            self.assertEqual((bundle / "deploy" / "README.md").read_text(encoding="utf-8"),
+                             "offline deploy\n")
+            self.assertIn("  deploy/README.md\n",
+                          (bundle / "SHA256SUMS").read_text(encoding="utf-8"))
             for name in ("START_CITADEL.command", "START_CITADEL.sh"):
                 self.assertEqual((bundle / name).read_text(encoding="utf-8"),
                                  "start console\n")

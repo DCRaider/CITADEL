@@ -18,6 +18,16 @@ CounterChain exposes 22 read-only model tools over MCP stdio or a custom HTTPS A
 
 The runtime uses the Python standard library. It has no public network dependency. Export collection, durable pipelines, feed health monitoring, identity mappings, access control, HA, capacity, and release validation still require mission integration. This repository is a single-security-domain reference implementation, not a production-certified enterprise deployment. See the [design](counterchain/DESIGN.md) and [security SDLC review](counterchain/SECURITY_SDLC_REVIEW.md).
 
+## Enterprise deployment references
+
+The [offline deployment bundle](deploy/README.md) renders a per-domain Kubernetes or OpenShift baseline with HTTPS on **8443**, distinct model and ingest credentials, private stores, a one-pod SQLite claim, restricted network access, and a digest-pinned image build path. Its manifest is intentionally a **single-store service**. The image and cluster admission must be verified inside the target airgap.
+
+The separate [partitioned fanout reference](counterchain/enterprise/README.md) adds a bounded, durable journal with stable target routing, independent CounterChain and Rapid Guard deliveries, replay after worker failure, explicit backpressure, and blocked-lane review. A [two-partition exercise](deploy/SHARDED_REFERENCE.md) demonstrates its operator CLI. CyberSentinel can use **nine** bounded sharded case/coverage reads through either MCP stdio or the separate enterprise HTTPS gateway on **8443**; a distinct producer credential admits normalized events to the journal. An HTTP admission receipt means the journal accepted a batch, not that both analysis sinks finished. The existing 22-tool single-store interface remains separate.
+
+This fanout is a **single-host airgapped pilot reference**, not multi-host high availability. Sharded reads label partial results, and cross-shard numerical next-stage estimates are disabled. The [security and mission acceptance record](deploy/SECURITY_ACCEPTANCE.md) names the remaining field gates: authenticated collectors and source reconciliation, a replicated broker and failover fencing, coordinated restore, hot-target latency and capacity, identity and audit integration, and independently labeled ARTEX field evidence. Local synthetic results do not establish adversary-speed parity or ARTEX attribution.
+
+Run `python3 devtools/enterprise_benchmark.py --sizes 100,1000,5000 --skews distributed,hot --batch-size 100` to measure the two actual engines and the journal backpressure path on the target host. The report includes p50/p95/p99 batch timing, throughput, database size, memory, accepted counts, and a cited synthetic witness. Record its host and workload parameters; it is not a field throughput guarantee.
+
 ## ARTEX evidence boundary
 
 The defensive ARTEX Mirror profile and research desk use cited public reporting, first-party rules, and TLP:CLEAR published indicators. They identify suspicious observed behavior and what evidence to seek next. Public reports and indicator lists are **not** a verified raw ARTEX event corpus. No verified field capture is bundled, and the system cannot prove ARTEX or AI authorship from telemetry alone. Its next-stage conditional shares, where available, are not calibrated probabilities of ARTEX attribution. See [public data review](counterchain/PUBLIC_ARTEX_DATA_REVIEW.md), [framework identity](counterchain/ARTEX_FRAMEWORK_IDENTITY.md), and [forecast validation](counterchain/FORECAST_VALIDATION.md).
@@ -33,6 +43,8 @@ From the repository root with Python 3.12 or newer:
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s counterchain/tests -q
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s boundarywatch/tests -q
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s counterchain/enterprise/tests -q
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s deploy -p 'test_*.py' -q
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q
 ```
 

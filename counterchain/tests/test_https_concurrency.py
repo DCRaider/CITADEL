@@ -129,6 +129,10 @@ class HTTPSConcurrencyTests(unittest.TestCase):
             with urlopen(f"https://127.0.0.1:{server.server_port}/ready",
                          context=client_context, timeout=2) as response:
                 self.assertEqual(response.status, 200)
+            # A response can close before its worker releases the connection
+            # slot. Wait for that release before testing the capacity path.
+            self.assertTrue(server._connection_slots.acquire(timeout=2))
+            server._connection_slots.release()
             with patch.object(server.chain, "ingest_events",
                               side_effect=CounterChainError(
                                   "capacity", "Store reached its event cap")):

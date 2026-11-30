@@ -7,7 +7,7 @@ No method executes a containment action or contacts an external system.
 
 from __future__ import annotations
 
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -156,6 +156,13 @@ class CounterChain:
         except PrivateStorageError as exc:
             raise CounterChainError("storage", str(exc)) from exc
         if read_only:
+            # A long-lived model reader must not silently follow a replaced
+            # same-domain shard after its operator-selected path was opened.
+            try:
+                identity = self.db_path.lstat()
+            except OSError as exc:
+                raise CounterChainError("storage", "CounterChain database is unavailable") from exc
+            self._file_identity = (identity.st_dev, identity.st_ino)
             try:
                 with self._connect():
                     pass
@@ -413,35 +420,57 @@ class CounterChain:
                 "domain_mismatch", "Database belongs to a different security domain"
             )
 
+    def _check_read_only_file_identity(self) -> None:
+        """Keep a model reader on the database file selected at startup."""
+        try:
+            identity = self.db_path.lstat()
+        except OSError as exc:
+            raise CounterChainError(
+                "storage", "CounterChain database is unavailable"
+            ) from exc
+        if (identity.st_dev, identity.st_ino) != self._file_identity:
+            raise CounterChainError("storage", "CounterChain database path changed")
+
     @contextmanager
     def _connect(self, *, write: bool = False,
                  check_domain: bool = True) -> Iterator[sqlite3.Connection]:
-        with self._lock:
+        # Each call owns a distinct SQLite connection. Serialize writers in
+        # this process, but let a read transaction observe the last committed
+        # snapshot while a long target reconciliation is still in progress.
+        with self._lock if write else nullcontext():
             if write and self.read_only:
                 raise CounterChainError("read_only", "This CounterChain instance is read-only")
             try:
                 ensure_private_sqlite_file(self.db_path, create=False)
             except PrivateStorageError as exc:
                 raise CounterChainError("storage", str(exc)) from exc
+            if self.read_only:
+                self._check_read_only_file_identity()
             mode = "ro" if self.read_only else ("rwc" if not check_domain else "rw")
             uri = "file:" + quote(str(self.db_path.resolve()), safe="/") + "?mode=" + mode
-            connection = sqlite3.connect(uri, uri=True, timeout=10)
-            connection.row_factory = sqlite3.Row
-            connection.execute("PRAGMA foreign_keys=ON")
-            connection.execute("PRAGMA busy_timeout=10000")
-            if self.read_only:
-                connection.execute("PRAGMA query_only=ON")
             try:
-                if write:
-                    connection.execute("BEGIN IMMEDIATE")
+                connection = sqlite3.connect(uri, uri=True, timeout=10)
+            except sqlite3.Error as exc:
+                raise CounterChainError(
+                    "storage", "CounterChain database is unavailable"
+                ) from exc
+            connection.row_factory = sqlite3.Row
+            try:
+                # A path can be exchanged between the pre-open check and
+                # sqlite3.connect. Check again before reading any content.
+                if self.read_only:
+                    self._check_read_only_file_identity()
+                connection.execute("PRAGMA foreign_keys=ON")
+                connection.execute("PRAGMA busy_timeout=10000")
+                if not write:
+                    connection.execute("PRAGMA query_only=ON")
+                connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
                 if check_domain:
                     self._check_domain(connection)
                 yield connection
-                if write:
-                    connection.commit()
+                connection.commit()
             except Exception:
-                if write:
-                    connection.rollback()
+                connection.rollback()
                 raise
             finally:
                 connection.close()
