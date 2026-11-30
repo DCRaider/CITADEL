@@ -1,5 +1,7 @@
 # CITADEL
 
+> Offline defensive evidence lab for CyberSentinel: cited detections, next-stage watches, and read-only MCP/HTTPS tools.
+
 **CITADEL** is the **CyberSentinel Incident Training and ARTEX Defense Evidence Lab**. It is a first-party defensive research and tool service for an existing CyberSentinel model harness. CounterChain turns authorized web, identity, API, and cloud telemetry into cited cases, next-observable-stage watches, and bounded model briefs. BoundaryWatch adds a separate policy and sensor evidence surface. The model remains the reasoning layer; CITADEL does not call Ollama or run ARTEX.
 
 ## Start the interactive console
