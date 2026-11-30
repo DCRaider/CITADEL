@@ -1,0 +1,89 @@
+{
+  "scenario": "Synthetic evidence only. No ARTEX or BaaRai artifact, source record, or supplier signature was acquired or verified for this demo.",
+  "security_domain": "synthetic-lab",
+  "observations": [
+    {
+      "collector_id": "collector-waf",
+      "record": {
+        "evidence_id": "demo-header-1",
+        "case_id": "demo-case-1",
+        "observed_at": "2026-11-28T12:00:00Z",
+        "collected_at": "2026-11-28T12:01:00Z",
+        "artifact_kind": "http_header",
+        "claimed_family": "original_artex",
+        "source_system_id": "waf-a",
+        "source_record_id": "waf-event-1",
+        "source_record_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "custody_ref": "demo-custody-waf-1",
+        "artifact_sha256": null,
+        "run_id": null
+      }
+    },
+    {
+      "collector_id": "collector-edr",
+      "record": {
+        "evidence_id": "demo-fork-artifact-1",
+        "case_id": "demo-case-1",
+        "observed_at": "2026-11-28T12:00:00Z",
+        "collected_at": "2026-11-28T12:01:00Z",
+        "artifact_kind": "endpoint_artifact",
+        "claimed_family": "baarai_fork",
+        "source_system_id": "edr-a",
+        "source_record_id": "edr-event-1",
+        "source_record_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "custody_ref": "demo-custody-edr-1",
+        "artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "run_id": null
+      }
+    },
+    {
+      "collector_id": "collector-build",
+      "record": {
+        "evidence_id": "demo-fork-attestation-1",
+        "case_id": "demo-case-1",
+        "observed_at": "2026-11-28T12:00:00Z",
+        "collected_at": "2026-11-28T12:01:00Z",
+        "artifact_kind": "build_attestation",
+        "claimed_family": "baarai_fork",
+        "source_system_id": "build-vault",
+        "source_record_id": "build-record-1",
+        "source_record_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "custody_ref": "demo-custody-build-1",
+        "artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "run_id": null
+      }
+    }
+  ],
+  "simulated_reviews": [
+    {
+      "evidence_id": "demo-header-1",
+      "reviewer_id": "reviewer-waf",
+      "decision": "accept",
+      "checks": ["record_hash_matched", "custody_checked"],
+      "review_ref": "demo-review-waf-1",
+      "reviewed_at": "2026-11-28T12:02:00Z"
+    },
+    {
+      "evidence_id": "demo-fork-artifact-1",
+      "reviewer_id": "reviewer-edr",
+      "decision": "accept",
+      "checks": ["record_hash_matched", "custody_checked"],
+      "review_ref": "demo-review-edr-1",
+      "reviewed_at": "2026-11-28T12:02:00Z"
+    },
+    {
+      "evidence_id": "demo-fork-attestation-1",
+      "reviewer_id": "reviewer-build",
+      "decision": "accept",
+      "checks": ["record_hash_matched", "custody_checked", "supplier_attestation_verified"],
+      "review_ref": "demo-review-build-1",
+      "reviewed_at": "2026-11-28T12:02:00Z"
+    }
+  ],
+  "expected_attribution": {
+    "ai_use": "unproven",
+    "original_artex": "unproven",
+    "baarai_fork": "reviewer_attested_lineage",
+    "malicious_intent": "unproven"
+  }
+}

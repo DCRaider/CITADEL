@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=CITADEL
+Comment=Offline CITADEL defensive demo for CyberSentinel
+Exec=/path/to/CyberSentinel-CounterChain/counterchain/run_demo.sh
+Path=/path/to/CyberSentinel-CounterChain
+Icon=utilities-system-monitor
+Terminal=false
+Categories=Utility;

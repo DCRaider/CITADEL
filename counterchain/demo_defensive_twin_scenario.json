@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "artex-informed-defender-chain-v1",
+  "run_id": "defensive-twin-demo-001",
+  "started_at": "2026-11-28T12:00:00Z",
+  "web_target": "portal-twin.demo.invalid",
+  "cloud_target": "cloud-twin.demo.invalid",
+  "source_ip": "198.51.100.42",
+  "actor": "simulated/partner-integration-01",
+  "steps": [
+    {"kind": "web_path_error_hunt", "at_seconds": 0},
+    {"kind": "api_record_sequence", "at_seconds": 60},
+    {"kind": "cloud_capability_checks", "at_seconds": 120},
+    {"kind": "cloud_api_version_retry", "at_seconds": 150},
+    {"kind": "privilege_then_read", "at_seconds": 200}
+  ]
+}

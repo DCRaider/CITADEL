@@ -1,0 +1,91 @@
+{
+  "manifest": {
+    "run_id": "mirror-demo-001",
+    "scenario_id": "artex-like-defender-training",
+    "source_kind": "synthetic",
+    "source_revision": "counterchain-demo-fixture-v1",
+    "collector_id": "local-demo-fixture",
+    "authorization_ref": "local-synthetic-training-only",
+    "started_at": "2026-11-28T13:00:00Z",
+    "ended_at": "2026-11-28T13:01:21Z",
+    "scope_targets": [
+      "portal.demo.invalid",
+      "cloud.demo.invalid",
+      "egress.demo.invalid"
+    ],
+    "capture_sha256": "0ee5d19c0c1dcad38090d2454ca42db19d5ec3c1975506dc5928dbb221231de1",
+    "expected_event_count": 7
+  },
+  "observations": [
+    {
+      "event_id": "L-001",
+      "timestamp": "2026-11-28T13:00:00Z",
+      "category": "surface_probe",
+      "actor": "lab-actor-01",
+      "target": "portal.demo.invalid",
+      "outcome": "failure",
+      "source_ref": "synthetic://artex-mirror/mirror-demo-001/L-001",
+      "source_record_sha256": "247e5ff23a6856944a51a2d0c9b561ae0c3aa436a89f379be6a5223fc20968e1"
+    },
+    {
+      "event_id": "L-002",
+      "timestamp": "2026-11-28T13:00:08Z",
+      "category": "surface_probe",
+      "actor": "lab-actor-01",
+      "target": "portal.demo.invalid",
+      "outcome": "failure",
+      "source_ref": "synthetic://artex-mirror/mirror-demo-001/L-002",
+      "source_record_sha256": "3050ca5c80f45f3d9a1dc521b7de95bf8bbccbe441915d3866cb2cb9d30bf880"
+    },
+    {
+      "event_id": "L-003",
+      "timestamp": "2026-11-28T13:00:17Z",
+      "category": "permission_check",
+      "actor": "lab-actor-01",
+      "target": "cloud.demo.invalid",
+      "outcome": "blocked",
+      "source_ref": "synthetic://artex-mirror/mirror-demo-001/L-003",
+      "source_record_sha256": "2e6f6994f551437c5dfd612b363132b8c6b9d9f9fc959a9c29250710e3eb9597"
+    },
+    {
+      "event_id": "L-004",
+      "timestamp": "2026-11-28T13:00:29Z",
+      "category": "permission_check",
+      "actor": "lab-actor-01",
+      "target": "cloud.demo.invalid",
+      "outcome": "blocked",
+      "source_ref": "synthetic://artex-mirror/mirror-demo-001/L-004",
+      "source_record_sha256": "e63617e560248cc885b420fdb561a528f475544e2f99d6e5f8335e0f8386267d"
+    },
+    {
+      "event_id": "L-005",
+      "timestamp": "2026-11-28T13:00:44Z",
+      "category": "identity_access",
+      "actor": "lab-actor-01",
+      "target": "portal.demo.invalid",
+      "outcome": "success",
+      "source_ref": "synthetic://artex-mirror/mirror-demo-001/L-005",
+      "source_record_sha256": "0e8cf060a751dabff48bd3269f25c47780a99378a1b282ab02feddf58e0d38e3"
+    },
+    {
+      "event_id": "L-006",
+      "timestamp": "2026-11-28T13:01:02Z",
+      "category": "credential_change",
+      "actor": "lab-actor-01",
+      "target": "cloud.demo.invalid",
+      "outcome": "success",
+      "source_ref": "synthetic://artex-mirror/mirror-demo-001/L-006",
+      "source_record_sha256": "39a3a0342849815b3044f7b967988401ab04aa3aca48391140fae9a438a11b0e"
+    },
+    {
+      "event_id": "L-007",
+      "timestamp": "2026-11-28T13:01:21Z",
+      "category": "egress_connection",
+      "actor": "lab-actor-01",
+      "target": "egress.demo.invalid",
+      "outcome": "blocked",
+      "source_ref": "synthetic://artex-mirror/mirror-demo-001/L-007",
+      "source_record_sha256": "8e87d8d35226bac6edc2d301289c045171d81ffb4c402828128632cb62acba5b"
+    }
+  ]
+}

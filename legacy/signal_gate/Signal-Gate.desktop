@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Signal Gate
+Comment=Offline, read-only security event correlation
+Exec=/path/to/Signal-Gate/run.sh
+Path=/path/to/Signal-Gate
+Icon=utilities-system-monitor
+Terminal=false
+Categories=Utility;

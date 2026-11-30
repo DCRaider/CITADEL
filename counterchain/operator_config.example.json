@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "security_domain": "mission-example",
+  "host": "127.0.0.1",
+  "port": 8443,
+  "incident_db": "/approved/counterchain/cases.sqlite",
+  "rapid_db": "/approved/counterchain/rapid.sqlite",
+  "field_parity_report": null,
+  "lab_db": "/approved/counterchain/artex-lab.sqlite",
+  "lab_security_domain": "lab-mission-example",
+  "dossier_db": "/approved/counterchain/attribution.sqlite",
+  "boundarywatch_db": "/approved/counterchain/boundarywatch.sqlite",
+  "certfile": "/approved/pki/service-cert.pem",
+  "keyfile": "/approved/secrets/service-key.pem",
+  "trustfile": "/approved/pki/ca.pem",
+  "tokens": {
+    "ingest": "/approved/secrets/ingest.token",
+    "rapid_ingest": "/approved/secrets/rapid-ingest.token",
+    "rapid_repair": "/approved/secrets/rapid-repair.token",
+    "llm": "/approved/secrets/llm.token",
+    "approver": "/approved/secrets/approver.token",
+    "verifier": "/approved/secrets/verifier.token",
+    "lab_ingest": "/approved/secrets/lab-ingest.token",
+    "dossier_ingest": "/approved/secrets/dossier-ingest.token",
+    "dossier_reviewer": "/approved/secrets/dossier-reviewer.token",
+    "boundarywatch_policy_ingest": "/approved/secrets/boundarywatch-policy.token",
+    "boundarywatch_sensor_ingest": "/approved/secrets/boundarywatch-sensor.token"
+  },
+  "identities": {
+    "approver_id": "mission-approver",
+    "verifier_id": "mission-verifier",
+    "ingest_id": "mission-feed-operator",
+    "dossier_collector_id": "mission-evidence-collector",
+    "dossier_reviewer_id": "mission-evidence-reviewer"
+  },
+  "source_vaults": []
+}

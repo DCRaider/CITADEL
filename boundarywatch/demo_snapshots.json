@@ -1,0 +1,269 @@
+{
+  "inventory": {
+    "manifest": {
+      "snapshot_id": "bw-demo-inventory-001",
+      "source_kind": "synthetic_inventory",
+      "source_revision": "fixture-v1",
+      "collector_id": "local-demo-fixture",
+      "authorization_ref": "synthetic-training-only",
+      "observed_at": "2026-11-28T14:00:00Z",
+      "scope_assets": [
+        "ollama-01",
+        "jupyter-01",
+        "mcp-01",
+        "bridge-01",
+        "new-llm-01"
+      ],
+      "capture_sha256": "3496e60e12fbcd756e46be320b47654ea525c1dbf598f83f142ab70d41491cf1",
+      "expected_record_count": 10
+    },
+    "records": [
+      {
+        "record_id": "inv:01",
+        "record_type": "asset",
+        "asset_id": "ollama-01",
+        "source_ref": "synthetic:inv:01",
+        "source_record_sha256": "1a7a114947e8630b3610094b69bb3326a14611e4fce5f530545032477c5cec2c",
+        "service_kind": "ollama",
+        "owner_id": "team-ai"
+      },
+      {
+        "record_id": "inv:02",
+        "record_type": "listener",
+        "asset_id": "ollama-01",
+        "source_ref": "synthetic:inv:02",
+        "source_record_sha256": "1c7024a645f0a37d0d8007d50538fef5d14579ef361c7b221eb0af3eab683295",
+        "bind_address": "127.0.0.1",
+        "port": 11434,
+        "transport": "tcp"
+      },
+      {
+        "record_id": "inv:03",
+        "record_type": "heartbeat",
+        "asset_id": "ollama-01",
+        "source_ref": "synthetic:inv:03",
+        "source_record_sha256": "14b37f6fad684038699aebba25ac8ebd4136212cce14895d22f5ae6bab7a9088",
+        "feed_id": "ai-host-audit",
+        "expected_interval_seconds": 300
+      },
+      {
+        "record_id": "inv:04",
+        "record_type": "asset",
+        "asset_id": "jupyter-01",
+        "source_ref": "synthetic:inv:04",
+        "source_record_sha256": "49a4ec53ab15770a5f0c1a695b58a93b59ca55d727bbd265e97ba4389d1591ec",
+        "service_kind": "jupyter",
+        "owner_id": "team-data"
+      },
+      {
+        "record_id": "inv:05",
+        "record_type": "listener",
+        "asset_id": "jupyter-01",
+        "source_ref": "synthetic:inv:05",
+        "source_record_sha256": "1ab9b4896f08968fd859ab550a3ccf2e77dec859f3d024119fde8c53079f35bd",
+        "bind_address": "127.0.0.1",
+        "port": 8888,
+        "transport": "tcp"
+      },
+      {
+        "record_id": "inv:06",
+        "record_type": "heartbeat",
+        "asset_id": "jupyter-01",
+        "source_ref": "synthetic:inv:06",
+        "source_record_sha256": "51e9d7b5892436cab169d8c2716f599401ec3ec3abc21b4691f183774f81c8e3",
+        "feed_id": "notebook-audit",
+        "expected_interval_seconds": 300
+      },
+      {
+        "record_id": "inv:07",
+        "record_type": "asset",
+        "asset_id": "mcp-01",
+        "source_ref": "synthetic:inv:07",
+        "source_record_sha256": "33ebdf517b9b7ee57fe91a5e413f91852a1e983bc2f25d09660c6c07869d33e3",
+        "service_kind": "mcp_server",
+        "owner_id": "team-tools"
+      },
+      {
+        "record_id": "inv:08",
+        "record_type": "mcp_tool",
+        "asset_id": "mcp-01",
+        "source_ref": "synthetic:inv:08",
+        "source_record_sha256": "4c9849ca0cc9207a12b10c21f2955bb33b957c634cc840f1c10846c83d496edc",
+        "tool_name": "read_cases",
+        "authority": "read"
+      },
+      {
+        "record_id": "inv:09",
+        "record_type": "asset",
+        "asset_id": "bridge-01",
+        "source_ref": "synthetic:inv:09",
+        "source_record_sha256": "f20d07c4e3b948486c283ce77adb69513e29b3ff37801ec3c62b56940c6a5658",
+        "service_kind": "ai_gateway",
+        "owner_id": "team-integration"
+      },
+      {
+        "record_id": "inv:10",
+        "record_type": "connector",
+        "asset_id": "bridge-01",
+        "source_ref": "synthetic:inv:10",
+        "source_record_sha256": "906e941648318d9ecec16ddc3d76eafb910735b1d8c7b661f06e5d091073af60",
+        "connector_id": "kb-proxy",
+        "target_domain": "local-demo",
+        "authority": "read"
+      }
+    ]
+  },
+  "observed": {
+    "manifest": {
+      "snapshot_id": "bw-demo-observed-001",
+      "source_kind": "synthetic_observed",
+      "source_revision": "fixture-v1",
+      "collector_id": "local-demo-fixture",
+      "authorization_ref": "synthetic-training-only",
+      "observed_at": "2026-11-28T14:00:00Z",
+      "scope_assets": [
+        "ollama-01",
+        "jupyter-01",
+        "mcp-01",
+        "bridge-01",
+        "new-llm-01",
+        "rogue-01"
+      ],
+      "capture_sha256": "9122552a30c7ce5838c9ea32079e5aa3c57d9a7f26adbd9f66d3a2d5ab55842c",
+      "expected_record_count": 14
+    },
+    "records": [
+      {
+        "record_id": "obs:01",
+        "record_type": "asset",
+        "asset_id": "ollama-01",
+        "source_ref": "synthetic:obs:01",
+        "source_record_sha256": "d744895d69e6f177bdce8f106862b635ea7e2039c950ae3f815d6b2f011f24ba",
+        "service_kind": "ollama",
+        "owner_id": "team-ai"
+      },
+      {
+        "record_id": "obs:02",
+        "record_type": "listener",
+        "asset_id": "ollama-01",
+        "source_ref": "synthetic:obs:02",
+        "source_record_sha256": "4b439aeed2fbb6999aa605e568e7921990e63148b8441ade4f1d749b28b243f3",
+        "bind_address": "0.0.0.0",
+        "port": 11434,
+        "transport": "tcp"
+      },
+      {
+        "record_id": "obs:03",
+        "record_type": "heartbeat",
+        "asset_id": "ollama-01",
+        "source_ref": "synthetic:obs:03",
+        "source_record_sha256": "f70eb59a938e0c4da80cf2453d0c6e1cff56011045716a8d30f33861df28a169",
+        "feed_id": "ai-host-audit",
+        "last_seen_at": "2026-11-28T13:59:30Z"
+      },
+      {
+        "record_id": "obs:04",
+        "record_type": "asset",
+        "asset_id": "jupyter-01",
+        "source_ref": "synthetic:obs:04",
+        "source_record_sha256": "4f0e5776e5322b50f70ad11de0713e62935446ce06a3bf8c206a1f9ef7c7b66f",
+        "service_kind": "jupyter",
+        "owner_id": "team-data"
+      },
+      {
+        "record_id": "obs:05",
+        "record_type": "listener",
+        "asset_id": "jupyter-01",
+        "source_ref": "synthetic:obs:05",
+        "source_record_sha256": "ee2d192490a7760aa0abd0b662f101b50be42b275bc4783837ab360e2970dce0",
+        "bind_address": "127.0.0.1",
+        "port": 8888,
+        "transport": "tcp"
+      },
+      {
+        "record_id": "obs:06",
+        "record_type": "heartbeat",
+        "asset_id": "jupyter-01",
+        "source_ref": "synthetic:obs:06",
+        "source_record_sha256": "e47a2319fa14c159b195ed445ee522a4fd2e04936c4baa85db7869dbdfffc089",
+        "feed_id": "notebook-audit",
+        "last_seen_at": "2026-11-28T12:00:00Z"
+      },
+      {
+        "record_id": "obs:07",
+        "record_type": "external_finding",
+        "asset_id": "jupyter-01",
+        "source_ref": "synthetic:obs:07",
+        "source_record_sha256": "1c45ca8a54e8acdfe6d5773a175fcaf5de5de46ecdb18158dda587b76e4c4468",
+        "finding_ref": "aig-assessment-17",
+        "severity": "high",
+        "state": "open",
+        "finding_kind": "unauthenticated_listener"
+      },
+      {
+        "record_id": "obs:08",
+        "record_type": "asset",
+        "asset_id": "mcp-01",
+        "source_ref": "synthetic:obs:08",
+        "source_record_sha256": "94a17885d17aef8cd70532a200f90e3c228d0d5981431b73095f57e2857c62c7",
+        "service_kind": "mcp_server",
+        "owner_id": "team-tools"
+      },
+      {
+        "record_id": "obs:09",
+        "record_type": "mcp_tool",
+        "asset_id": "mcp-01",
+        "source_ref": "synthetic:obs:09",
+        "source_record_sha256": "793388e972a22e2da0d7955b492b1a036e8551f34f601cc60abd30bc2f989336",
+        "tool_name": "read_cases",
+        "authority": "read"
+      },
+      {
+        "record_id": "obs:10",
+        "record_type": "mcp_tool",
+        "asset_id": "mcp-01",
+        "source_ref": "synthetic:obs:10",
+        "source_record_sha256": "4df98d9d38f9b0e8765760e96ddfd9ab518bb5d27219e0b4d92756359a0e8b03",
+        "tool_name": "create_scan_task",
+        "authority": "execute"
+      },
+      {
+        "record_id": "obs:11",
+        "record_type": "asset",
+        "asset_id": "bridge-01",
+        "source_ref": "synthetic:obs:11",
+        "source_record_sha256": "ff93eb31d55ef7729c6f750b46c5c399c6f6414e3027e8727ebf7f75ff0bb266",
+        "service_kind": "ai_gateway",
+        "owner_id": "team-integration"
+      },
+      {
+        "record_id": "obs:12",
+        "record_type": "connector",
+        "asset_id": "bridge-01",
+        "source_ref": "synthetic:obs:12",
+        "source_record_sha256": "d95fb923695836f6fab957a4c8c54ec55cb3cc8139d584b8ec6aee78517025b5",
+        "connector_id": "vendor-uplink",
+        "target_domain": "partner-domain",
+        "authority": "write"
+      },
+      {
+        "record_id": "obs:13",
+        "record_type": "asset",
+        "asset_id": "new-llm-01",
+        "source_ref": "synthetic:obs:13",
+        "source_record_sha256": "5848e0f894aaab87d30812ef366676097d676204ed5b481de3b80fbcb7c34260",
+        "service_kind": "other_ai",
+        "owner_id": ""
+      },
+      {
+        "record_id": "obs:14",
+        "record_type": "asset",
+        "asset_id": "rogue-01",
+        "source_ref": "synthetic:obs:14",
+        "source_record_sha256": "f374ec183f77ae13700fe86c83e5d1bfde1ae62157aabc8eec78b199add34149",
+        "service_kind": "ollama",
+        "owner_id": ""
+      }
+    ]
+  }
+}

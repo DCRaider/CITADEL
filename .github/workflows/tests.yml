@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as playwright:
+              browser = Path(playwright.chromium.executable_path)
+          shim = Path.home() / ".local" / "bin" / "chromium"
+          shim.parent.mkdir(parents=True, exist_ok=True)
+          shim.symlink_to(browser)
+          PY
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Verify pinned ARTEX research archives without extraction
+        run: python reference_artifacts/verify_copies_offline.py
+      - name: CounterChain source tests, including browser console
+        run: |
+          command -v chromium
+          PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s counterchain/tests -q
+      - name: BoundaryWatch source tests
+        run: PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s boundarywatch/tests -q
+      - name: Root packaging tests
+        run: PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -q

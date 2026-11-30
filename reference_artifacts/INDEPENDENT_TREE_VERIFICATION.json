@@ -1,0 +1,28 @@
+[
+  {
+    "source": "historical_e6ec",
+    "pinned_commit": "e6ec56999175509551a1e43a3ee3b053d0941bd9",
+    "pinned_tree": "bcee5171ddb6ce4d8daacbd13b6b36d5f7601b2b",
+    "remote_tree_truncated": false,
+    "tracked_regular_files": 600,
+    "verified_source_bytes": 12474085,
+    "missing_files": 0,
+    "extra_source_files": 0,
+    "generated_manifest_files": 2,
+    "archive_sha256": "ef2060f12917c0efa834f2fd775c52abaaf9cfea2a4351e0257fef6df92c75d2",
+    "verification": "all_archive_source_blobs_match_public_pinned_git_tree"
+  },
+  {
+    "source": "baarai_v0_7_0",
+    "pinned_commit": "22ae88afabf66e47e73644a0528d8b427c4c80b8",
+    "pinned_tree": "031da25bbe4cfff3e371e20a31f066269c78eaa2",
+    "remote_tree_truncated": false,
+    "tracked_regular_files": 1014,
+    "verified_source_bytes": 16249137,
+    "missing_files": 0,
+    "extra_source_files": 0,
+    "generated_manifest_files": 2,
+    "archive_sha256": "0ec3326fcb3f674ea941cdd3cb94e85d04005c3380e415234214871eabee1fdf",
+    "verification": "all_archive_source_blobs_match_public_pinned_git_tree"
+  }
+]

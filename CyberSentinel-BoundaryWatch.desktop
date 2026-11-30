@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=CyberSentinel BoundaryWatch
+Comment=Offline defensive AI infrastructure posture demo
+Exec=/path/to/CyberSentinel-CounterChain/boundarywatch/run_demo.sh
+Path=/path/to/CyberSentinel-CounterChain
+Icon=utilities-system-monitor
+Terminal=false
+Categories=Utility;

@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0",
+  "reviewed_utc": "2026-11-30",
+  "purpose": "Offline, source-backed catalog of ARTEX-related evidence suitable for defensive hypothesis generation. It is not an attack playbook or a statistical training set.",
+  "calibration_status": "No public first-party bundle was found that pairs complete, original victim events with ARTEX planner traces and labels for both ARTEX and comparable non-ARTEX activity. The sources below cannot establish calibrated probabilities, detection recall, or attacker intent for a new case.",
+  "sources": [
+    {
+      "id": "pinned_artex_source_snapshots",
+      "publisher": "Hinln historical mirror and BaaRai continuation",
+      "url": "https://github.com/BaaRai/ARTEX/commit/22ae88afabf66e47e73644a0528d8b427c4c80b8",
+      "additional_url": "https://github.com/Hinln/ARTEX/commit/e6ec56999175509551a1e43a3ee3b053d0941bd9",
+      "provenance": "unsigned Git commits; both copied trees were statically verified to their pinned Git root trees in CITADEL's separate inert research archive",
+      "public_evidence": "Historical mirror has 600 Git-tracked files; BaaRai v0.7.0 continuation has 1014. Source shows a task/goal, event-driven planner, intent dispatch, worker write-back, exploration graph and optional traffic capture.",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "The BaaRai exploration graph distinguishes goal, intent, fact, finding, hint and digest node kinds; edges include spawns, derived_from, yields and proves. A planner can dispatch independent work in parallel while dependent steps proceed in sequence. A source-defined intent is an internal plan, not proof that a target request happened.",
+      "defensive_uses": [
+        "mechanism taxonomy",
+        "hypothesis graph design",
+        "framework-version comparison"
+      ],
+      "limits": "A matching Git tree verifies repository bytes at a revision, not original-author identity, release integrity or runtime safety. Tool bindings, model, target and operator determine action; forks can change headers and timing. No source snapshot can be used as a measured attack-transition frequency.",
+      "evidence_plane": "source_code"
+    },
+    {
+      "id": "bitrise_incident_v1_6",
+      "publisher": "Bitrise",
+      "url": "https://bitrise.io/artex-incident-report",
+      "provenance": "first-party victim incident report; evidence-graded and versioned",
+      "public_evidence": "69 ordered incident steps in six chapters with selected redacted log excerpts, timestamps, outcomes, and verified/correlated/not-established grades; interactive 77-indicator catalog with CSV and JSON download controls",
+      "published_indicator_exports": [
+        {
+          "format": "csv",
+          "url": "https://bitrise.io/artex-incident-report/indicators.csv",
+          "bytes": 20916,
+          "sha256": "61426888ddcbcf457582370bf2829dc32d61760106b7852c7abe35602ab70119",
+          "rows": 77,
+          "columns": [
+            "type",
+            "value",
+            "first_seen",
+            "last_seen",
+            "role",
+            "confidence",
+            "use",
+            "scope",
+            "new",
+            "note"
+          ]
+        },
+        {
+          "format": "json",
+          "url": "https://bitrise.io/artex-incident-report/indicators.json",
+          "bytes": 34627,
+          "sha256": "85ba8b2731a4d472d1920e976546b6754d48431ab8c7d415e1fcb572511baa5d",
+          "rows": 77,
+          "reported_version": "1.6",
+          "classification": "TLP:CLEAR"
+        }
+      ],
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "Bitrise states that ARTEX or derivative software with the norma agent SDK generated the traffic; a planner splits goals into intents, workers act and report findings, and the planner issues further intents. Numeric intent markers appeared in observed artifacts.",
+      "defensive_uses": [
+        "time-ordered scenario hypotheses",
+        "log-source and field requirements",
+        "independent case review",
+        "published IOC enrichment"
+      ],
+      "limits": "The original full edge, cloud, identity, and GitHub log rows are not released. Bitrise says the driving LLM, operator identity, and some credential links are not established. The 77 indicators are not 77 event rows. A single affected organization is not a frequency distribution for new attacks. The CSV's row 42 log_string value contains an extra leading apostrophe compared with the JSON and prior advisory, so consumers must not assume byte-for-byte CSV/JSON equivalence.",
+      "evidence_plane": "victim_report"
+    },
+    {
+      "id": "bitrise_advisory_v1_0",
+      "publisher": "Bitrise",
+      "url": "https://bitrise.io/security-advisory-november-2026",
+      "provenance": "first-party preliminary advisory; TLP:CLEAR; evidence cutoff 2026-11-16 19:01 UTC",
+      "public_evidence": "Downloadable 48-row public IOC CSV and STIX 2.1 JSON with first/last seen, type, role, and confidence; a digest-pinned CSV copy is already in CITADEL",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "Published operator and tool indicators can help correlate observed sequences, but are not a planner transcript.",
+      "defensive_uses": [
+        "bounded exact IOC overlap",
+        "historical hunt seeding"
+      ],
+      "limits": "The preliminary 48-row advisory and later 77-indicator detailed report have different versions and scope. All 48 prior indicator values appear in the v1.6 JSON, while one is differently quoted in the v1.6 CSV. IOC overlap alone cannot identify an agent, model, or operator.",
+      "evidence_plane": "victim_report"
+    },
+    {
+      "id": "amazon_madpot_model_api_2026_11_13",
+      "publisher": "Amazon Threat Intelligence",
+      "url": "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/",
+      "provenance": "first-party decoy LLM-inference API sensor investigation; ARTEX use assessed with moderate confidence",
+      "public_evidence": "MadPot received model requests during 2026-10-03 through 2026-11-05 that carried task context, system prompts, tool histories, knowledge-graph state and reported findings; article describes observations and publishes 11 IOCs. No sanitized inference-request example, request schema, or raw JSON/CSV export was located in the first-party article or its linked resources.",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "When an ARTEX agent used a defender-controlled decoy as its model endpoint, the submitted inference request exposed working context directly. Amazon describes planner, worker, verification and compression agents sharing persistent graph memory and concurrent workstreams. The captured content is the agent's submitted and retained context, not a readout of hidden model activations or an unlogged private chain of thought.",
+      "defensive_uses": [
+        "model-side decoy sensor design",
+        "planner-context schema",
+        "direct versus inferred intent separation"
+      ],
+      "limits": "Amazon did not publish the captured request bundle or a sample payload; the public post has only narrative and IOC table. It could not observe or verify activity claimed in agent memory outside its sensors, and ARTEX attribution was moderate confidence. Ordinary victim SIEM telemetry cannot see this model-side context unless the attacker actually calls a controlled endpoint. Even controlled API requests do not reveal hidden model internals.",
+      "evidence_plane": "model_endpoint_context"
+    },
+    {
+      "id": "checkpoint_operator_consoles",
+      "publisher": "Check Point Research",
+      "url": "https://research.checkpoint.com/2026/hacking-on-autopilot-inside-artex-cybercrime-campaigns/",
+      "provenance": "first-party threat research based on exposed ARTEX operator consoles and databases",
+      "public_evidence": "Research team analyzed 10 misconfigured full ARTEX databases; article publishes selected, redacted operator goals, model configurations, agent-message counts, and excerpts of agent reasoning",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "Operators supplied initial objectives, after which agents often acted with little further prompting; one reported campaign had 292 objectives and 400791 agent messages. Reported model choices and selected agent reasoning give direct but selective visibility into operator-side plans.",
+      "defensive_uses": [
+        "planner and worker hypothesis taxonomy",
+        "analyst explanation examples",
+        "operator-goal categories"
+      ],
+      "limits": "The databases and complete transcripts are not published for local validation or redistribution. Selected criminal campaigns are not a representative denominator, and model reasoning shown in an article is not the hidden reasoning of a new observed attacker.",
+      "evidence_plane": "operator_context"
+    },
+    {
+      "id": "unit42_activity_2026_10_30",
+      "publisher": "Palo Alto Networks Unit 42",
+      "url": "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-10-30-activity-using-ARTEX-agentic-AI.txt",
+      "provenance": "first-party analyst notes in Unit 42 public threat-intelligence repository",
+      "public_evidence": "199-line report of multi-target intrusion attempts with ordered web and identity stages, request-count windows, response-driven changes, and timing observations",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "Unit 42 assesses ARTEX or derivative use and describes 1-14-request bursts separated by 25-31-second pauses, specification-driven endpoint choice, correction after validation errors, and immediate read-back of successful writes.",
+      "defensive_uses": [
+        "candidate cadence features",
+        "feedback-loop hypotheses",
+        "cross-stage observation requirements"
+      ],
+      "limits": "The report presents selected observations, not the original request stream or a matched benign baseline. A scanner or human can also show some of these patterns; the reporter's attribution is an assessment.",
+      "evidence_plane": "victim_report"
+    },
+    {
+      "id": "google_gtig_mandiant",
+      "publisher": "Google Threat Intelligence Group and Mandiant",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/artex-and-friends-enter-agentic-offensive-frameworks",
+      "provenance": "first-party incident-response research across multiple intrusions",
+      "public_evidence": "Selected attack-chain examples and aggregate timing, including 27 AWS permission events in 23 seconds and iterative error correction",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "Report describes six specialized sub-agents, short execution bursts separated by pauses, sequential feedback and retries, and model-directed adaptation to errors.",
+      "defensive_uses": [
+        "cross-plane stage hypotheses",
+        "burst and retry candidate features",
+        "source requirements"
+      ],
+      "limits": "No underlying timestamped event rows, complete planner state, or comparable benign sequences are published. The reported figures cannot support estimated likelihoods for a new deployment.",
+      "evidence_plane": "victim_report"
+    },
+    {
+      "id": "datadog_aws_artifacts",
+      "publisher": "Datadog Security Labs",
+      "url": "https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/",
+      "provenance": "first-party cloud-security observations from real AWS environments",
+      "public_evidence": "AWS API sequences, CloudTrail field examples, screenshots, and indicators from compromised-key and public-Cognito-pool activity",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "Observed key validation and service enumeration, CloudWatch log filtering for sensitive data, and separate Cognito sign-up/authentication followed by temporary-credential cloud probing. The article notes that cloud playbooks depend on the connected model.",
+      "defensive_uses": [
+        "CloudTrail and Cognito feature design",
+        "hypothesis checks after identity events"
+      ],
+      "limits": "No complete CloudTrail export, original sequence labels, or control cohort. The paths can be followed by non-ARTEX operators.",
+      "evidence_plane": "victim_report"
+    },
+    {
+      "id": "wiz_agentic_cases",
+      "publisher": "Wiz Research",
+      "url": "https://www.wiz.io/blog/agentic-attacks-artex-offensive-ai-frameworks",
+      "provenance": "first-party cloud incident and threat research",
+      "public_evidence": "Case narratives, selected indicators, and a downloadable public IOC CSV in Wiz's research repository; one anonymized case paired victim-side telemetry with exposed operator files",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "Wiz describes repeated numbered intent markers and operator artifacts, but says its detailed paired example used CyberStrikeAI as the command layer; an ARTEX checkout was present on the same operator server.",
+      "defensive_uses": [
+        "alternative-framework comparison",
+        "intent-marker hypothesis",
+        "cloud-stage context"
+      ],
+      "limits": "The paired logs are not published. Do not label the detailed CyberStrikeAI-led case as ARTEX ground truth, and do not merge unrelated framework campaigns into one ARTEX cohort.",
+      "evidence_plane": "victim_report"
+    },
+    {
+      "id": "wiz_intent_ids_2026_11_25",
+      "publisher": "Wiz Research",
+      "url": "https://www.wiz.io/blog/agentic-offensive-frameworks-intent-ids-artex-cairn",
+      "evidence_plane": "operator_context",
+      "provenance": "first-party research combining ARTEX and Cairn source review, exposed operator transcripts, and victim-side cloud observations",
+      "public_evidence": "Wiz reports reviewing 539 ARTEX worker transcripts (approximately 10900 shell commands), public incident disclosures, and cloud telemetry; article publishes mechanism, aggregate counts, and selected ID examples, not the transcripts or underlying log rows",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "ARTEX exploration_nodes uses one installation-wide BIGSERIAL for intents, facts, findings, hints and digests; the worker sees an i<N> intent identifier in its directory, session and prompt. That ID can leak into target-side names or comments. Wiz observed 36 AWS and 34 Azure IDs rising in one sequence in one intrusion, alongside corroborating evidence.",
+      "defensive_uses": ["bounded intent-marker artifact extraction", "cross-plane chronology corroboration", "framework-family comparison", "analyst deconfliction hypotheses"],
+      "limits": "i<N> alone is a weak marker: unrelated installations collide numerically, one worker repeats its ID across actions, shared node IDs make gaps uneven, database resets and parallel deployments break monotonicity, and Cairn uses a separate per-project counter. IDs may support an installation hypothesis with other anchors, not proof of ARTEX, a shared operator, or a predicted next action."
+    },
+    {
+      "id": "webdecoy_threatgg_model_plane",
+      "publisher": "WebDecoy and threat.gg",
+      "url": "https://webdecoy.com/blog/artex-framework-attribution-decoy-detection/",
+      "provenance": "WebDecoy first-party analysis of one signed controlled ARTEX request and 4342 sanitized model-side honeypot records privately shared by threat.gg",
+      "public_evidence": "Published aggregate counts and method: 4292 requests shared an ARTEX prompt-contract family, 3017 carried worker orchestration tools, and 892 carried planner/controller tools. Its one-request signed WebFetch test is a separate controlled observation.",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "At a model-API decoy, the conjunction of an ARTEX-specific prompt contract and coherent worker/planner tool schemas can support framework attribution. At a target edge, the source sees only the HTTP client chosen by the agent; WebDecoy's controlled test saw Norma WebFetch with signed test provenance.",
+      "defensive_uses": [
+        "model-API sensor field design",
+        "role-schema hypotheses",
+        "cross-plane provenance discipline"
+      ],
+      "limits": "The 4342 sanitized records were shared with WebDecoy but were not found as a public export or digest. The threat.gg network and controlled WebFetch were different runs and cannot be joined by actor, address or target. Counted tool calls in deduplicated conversation history are not target-side HTTP request counts.",
+      "evidence_plane": "model_endpoint_context"
+    },
+    {
+      "id": "microsoft_hunting",
+      "publisher": "Microsoft Threat Intelligence",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/",
+      "provenance": "first-party incident analysis and defensive hunting guidance",
+      "public_evidence": "Defender XDR hunting queries for rapid web-server command bursts, iterative web-shell file creation, multiple secret-file reads, and service-principal sign-in fan-out",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "The report describes agents iterating rapidly through shell commands and web-shell candidates and probing many identity resources.",
+      "defensive_uses": [
+        "candidate rule features",
+        "negative-control selection",
+        "field coverage checks"
+      ],
+      "limits": "Published queries are hypotheses requiring environment-specific tuning. No raw event corpus or independent precision/recall calculation is provided.",
+      "evidence_plane": "victim_report"
+    },
+    {
+      "id": "previdian_honeypot_2026_11_27",
+      "publisher": "Previdian",
+      "url": "https://blog.previdian.com/uncovering-an-artex-linked-offensive-operation-in-the-wild/",
+      "provenance": "first-party honeypot telemetry and static artifact analysis",
+      "public_evidence": "454-request narrative for 2026-11-26, response counts, selected request and application-log excerpts, and metadata about 40 recovered staging files",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "Repeated feedback-seeking log reads and ARTEX-named markers appeared in requests and staging files; the publisher assesses ARTEX involvement only with moderate confidence and autonomous AI control as undetermined.",
+      "defensive_uses": [
+        "feedback-loop hypothesis",
+        "attribution counterexample",
+        "investigation field requirements"
+      ],
+      "limits": "Attacker-controlled ARTEX strings are not proof of framework use. Full HTTP records and the recovered files are not released; never infer the operator's nationality or agent autonomy from language and markers.",
+      "evidence_plane": "victim_report"
+    },
+    {
+      "id": "threatdefence_synthetic_capture",
+      "publisher": "ThreatDefence",
+      "url": "https://github.com/ThreatDefence/agentic-attack-detections",
+      "provenance": "community defensive rule repository",
+      "public_evidence": "Sigma, KQL, Splunk, Suricata, Zeek and other detection content with frameworks/artex/tests/artex-sample.pcap",
+      "raw_victim_event_export_public": false,
+      "raw_operator_trace_export_public": false,
+      "artex_process_evidence": "The sample capture was authored from ARTEX source and published reports, according to the repository's own README.",
+      "defensive_uses": [
+        "parser and rule syntax checks",
+        "synthetic demonstration"
+      ],
+      "limits": "The PCAP is synthetic and not a recorded intrusion; the repository says its rules have not been tested against captured ARTEX intrusion traffic. It must not be a real-case sensitivity benchmark.",
+      "evidence_plane": "defensive_test"
+    }
+  ]
+}

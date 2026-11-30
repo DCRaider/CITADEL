@@ -1,0 +1,5 @@
+{"event_id":"benign-web-01","timestamp":"2026-11-28T11:00:00Z","event_type":"web_request","source_ip":"192.0.2.20","target":"portal.example.test","path":"/","source":"splunk"}
+{"event_id":"benign-web-02","timestamp":"2026-11-28T11:05:00Z","event_type":"web_request","source_ip":"192.0.2.20","target":"portal.example.test","path":"/docs","source":"splunk"}
+{"event_id":"benign-auth-01","timestamp":"2026-11-28T11:06:00Z","event_type":"auth","source_ip":"192.0.2.20","target":"portal.example.test","actor":"analyst","outcome":"success","source":"splunk"}
+{"event_id":"benign-cloud-01","timestamp":"2026-11-28T11:10:00Z","event_type":"cloud_api","target":"cloud-account-001","actor":"role/ops-demo","action":"ListBuckets","outcome":"failure","source":"cloud_audit"}
+{"event_id":"benign-cloud-02","timestamp":"2026-11-28T11:12:00Z","event_type":"sensitive_action","target":"cloud-account-001","actor":"role/ops-demo","action":"PutRolePolicy","outcome":"success","source":"cloud_audit"}

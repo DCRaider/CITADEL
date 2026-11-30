@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="citadel-session" content="__CITADEL_SESSION_TOKEN__">
+  <title>CITADEL · Evidence Console</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07101a;--bg2:#0c1826;--card:#101f2f;--card2:#14283a;--line:#294257;--text:#edf5f8;--muted:#a0b6c3;--cyan:#74dae1;--blue:#8fb9ff;--amber:#ffd087;--red:#ff9898;--green:#88dfbb}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse 72rem 28rem at 10% -8%,#173a4c 0,transparent 68%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    button:disabled{cursor:not-allowed;opacity:.55}
+    :focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+    .shell{max-width:1600px;margin:auto;padding:0 22px}
+    .skip{position:absolute;top:-4rem;left:1rem;background:var(--amber);color:#07101a;padding:.6rem 1rem;z-index:20}
+    .skip:focus{top:1rem}
+    .mast{border-bottom:1px solid var(--line);background:#08141fd9}
+    .mast-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:74px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .mark{display:grid;place-items:center;width:39px;height:39px;background:linear-gradient(145deg,#35aabd,#135168);border:1px solid #7ee0e7;border-radius:10px;color:#fff;font-weight:900;font-size:1.3rem;box-shadow:0 0 24px #49c7d12b}
+    .brand strong{display:block;font-size:1.12rem;letter-spacing:.16em;line-height:1.15}
+    .brand small{color:var(--muted);font-size:.73rem;letter-spacing:.08em;text-transform:uppercase}
+    .mast-right{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;justify-content:flex-end}
+    .pill{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);border-radius:999px;background:#122435;color:var(--muted);padding:.34rem .72rem;font-size:.78rem;font-weight:700;white-space:nowrap}
+    .pill:before{content:"";display:block;width:7px;height:7px;border-radius:50%;background:#668195}
+    .pill.good{border-color:#367b68;color:var(--green)}.pill.good:before{background:var(--green)}
+    .pill.warn{border-color:#8b6338;color:var(--amber)}.pill.warn:before{background:var(--amber)}
+    .pill.bad{border-color:#984e50;color:var(--red)}.pill.bad:before{background:var(--red)}
+    .hero{padding:29px 0 20px}
+    .eyebrow{color:var(--cyan);font-size:.72rem;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+    h1{margin:.18rem 0 .32rem;font-size:clamp(1.85rem,4vw,2.55rem);line-height:1.1;letter-spacing:-.04em}
+    .hero p{color:var(--muted);max-width:75ch;margin:.4rem 0}
+    .mission-note{border-left:3px solid var(--amber);background:#2b251e;color:#f8dfba;padding:.67rem .8rem;margin:0 0 20px;border-radius:0 7px 7px 0;font-size:.85rem}
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+    .card{background:linear-gradient(150deg,var(--card),#0d1b2a);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px #0002;min-width:0}
+    .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;padding:16px 18px 0}
+    .card-body{padding:14px 18px 18px}
+    h2{margin:0;color:var(--text);font-size:1.1rem;line-height:1.25}
+    h3{margin:0;font-size:.94rem;line-height:1.3}
+    .sub{color:var(--muted);font-size:.83rem;margin:.32rem 0 0}
+    .section-kicker{color:var(--cyan);text-transform:uppercase;font-size:.68rem;letter-spacing:.13em;font-weight:850}
+    .input-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+    .field{display:grid;gap:5px;min-width:0}
+    label{font-size:.74rem;color:var(--muted);font-weight:750;letter-spacing:.02em}
+    select,input[type="text"]{width:100%;border:1px solid #36536b;border-radius:7px;background:#0a1927;color:var(--text);padding:.55rem .65rem;min-height:39px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+    .button{border:1px solid #3c6375;background:#183a4b;color:#e8f6f8;border-radius:7px;min-height:39px;padding:.52rem .86rem;font-weight:750}
+    .button:hover{border-color:var(--cyan);background:#215166}
+    .button.primary{background:#246476;border-color:#6bc4d0;color:#fff}
+    .button.secondary{background:transparent}
+    .button.small{min-height:31px;padding:.34rem .62rem;font-size:.78rem}
+    .selected-file{color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
+    .note{color:var(--muted);font-size:.78rem;margin:12px 0 0}
+    .notification{margin:14px 0 0;border-radius:7px;border:1px solid #355b70;background:#132e3d;padding:10px 12px;color:#d2eaf0;font-size:.84rem}
+    .notification.error{border-color:#8d4c55;background:#36232b;color:#ffd5d5}
+    .notification[hidden],[hidden]{display:none!important}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+    .metric{padding:13px 15px;background:#102336;border:1px solid var(--line);border-radius:10px;min-width:0}
+    .metric .value{font-size:1.62rem;font-weight:850;line-height:1.12;letter-spacing:-.03em;color:var(--text)}
+    .metric .label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:750;margin-top:7px}
+    .metric .qual{font-size:.73rem;color:var(--muted);margin-top:4px}
+    .analysis-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.85fr);gap:16px;margin-bottom:16px}
+    .chart{display:flex;align-items:stretch;gap:5px;height:153px;border-bottom:1px solid #3e5b6f;margin-top:16px;padding:4px 0 0;overflow:hidden}
+    .chart-item{display:flex;flex:1 1 0;min-width:5px;align-items:flex-end;position:relative}
+    .chart-bar{width:100%;min-height:2px;background:linear-gradient(180deg,#7ee6e6,#287987);border-radius:3px 3px 0 0}
+    .h1{height:10%}.h2{height:20%}.h3{height:30%}.h4{height:40%}.h5{height:50%}.h6{height:60%}.h7{height:70%}.h8{height:80%}.h9{height:90%}.h10{height:100%}
+    .chart-item:hover .chart-bar{background:var(--amber)}
+    .chart-item:focus-visible{outline:2px solid var(--amber)}
+    .chart-legend{display:flex;justify-content:space-between;color:var(--muted);font-size:.72rem;margin-top:8px;gap:10px}
+    .empty{border:1px dashed #426076;border-radius:8px;padding:19px;color:var(--muted);background:#0a1a29;font-size:.84rem}
+    .source-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:8px 0;font-size:.82rem}
+    .source-row span{overflow-wrap:anywhere}
+    .source-row strong{color:var(--cyan)}
+    .source-track{grid-column:1/-1;height:5px;border-radius:99px;background:#254154;overflow:hidden}
+    .source-fill{height:100%;background:var(--cyan)}
+    .w1{width:10%}.w2{width:20%}.w3{width:30%}.w4{width:40%}.w5{width:50%}.w6{width:60%}.w7{width:70%}.w8{width:80%}.w9{width:90%}.w10{width:100%}
+    .warnings{margin:12px 0 0;padding:0;list-style:none}
+    .warnings li{border-left:2px solid var(--amber);padding:.32rem .56rem;margin:5px 0;color:#e8d6bd;font-size:.78rem}
+    .workspace{display:grid;grid-template-columns:minmax(275px,.36fr) minmax(0,.64fr);gap:16px;align-items:start;margin-bottom:20px}
+    .cases{max-height:720px;overflow:auto;padding:10px}
+    .case-btn{display:block;text-align:left;width:100%;border:1px solid var(--line);border-radius:8px;background:#102334;color:var(--text);padding:12px;margin-bottom:8px}
+    .case-btn:hover,.case-btn.selected{border-color:#71cbd1;background:#17384a}
+    .case-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .case-id{font:700 .73rem ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--cyan);overflow-wrap:anywhere}
+    .priority{display:inline-block;border:1px solid #6a6d78;border-radius:99px;color:#c8d2dc;font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;padding:.12rem .44rem;font-weight:850}
+    .priority.high,.priority.critical{color:var(--red);border-color:#a75e65}.priority.medium{color:var(--amber);border-color:#927247}
+    .case-entity{margin:9px 0 2px;font-weight:730;overflow-wrap:anywhere}
+    .case-time{font-size:.7rem;color:var(--muted)}
+    .detail{padding:0 18px 18px;min-height:500px}
+    .detail-head{padding:17px 0;border-bottom:1px solid var(--line)}
+    .detail-title{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .detail-title h2{font-size:1.24rem}
+    .detail-id{font:.72rem ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--cyan);overflow-wrap:anywhere}
+    .detail-summary{margin:10px 0 0;color:#d1e2e9;font-size:.84rem}
+    .tabs{display:flex;gap:5px;overflow:auto;padding:11px 0;border-bottom:1px solid var(--line)}
+    .tab{white-space:nowrap;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);padding:.38rem .62rem;font-size:.78rem;font-weight:750}
+    .tab:hover,.tab[aria-selected="true"]{border-color:#356b7c;background:#163b4c;color:var(--text)}
+    .tab-panel{padding:14px 0 0}
+    .finding{border:1px solid var(--line);border-radius:8px;background:#11283a;padding:12px;margin:0 0 10px}
+    .finding-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .finding p{margin:7px 0;color:#d7e5eb;font-size:.82rem}
+    .caveat{border-left:2px solid var(--amber);color:#e7d3b5!important;padding-left:8px}
+    .chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+    .chip{font:.68rem ui-monospace,SFMono-Regular,Consolas,monospace;padding:.17rem .4rem;border:1px solid #3a6572;border-radius:4px;color:#9fe5e5;background:#0b2835;overflow-wrap:anywhere}
+    .kicker{margin:18px 0 9px;color:var(--cyan);font-size:.69rem;text-transform:uppercase;letter-spacing:.11em;font-weight:850}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}
+    table{border-collapse:collapse;width:100%;min-width:620px;font-size:.76rem}
+    th,td{text-align:left;padding:.53rem .62rem;border-bottom:1px solid #294357;vertical-align:top;overflow-wrap:anywhere}
+    th{position:sticky;top:0;background:#172d40;color:#b8d0db;text-transform:uppercase;letter-spacing:.06em;font-size:.66rem}
+    tr:last-child td{border-bottom:0}
+    .table-wrap tbody tr:hover{background:#19384a}
+    .expert{border:1px solid var(--line);border-radius:8px;background:#12293a;padding:12px;margin-bottom:10px}
+    .expert p{font-size:.82rem;color:#d7e4e9;margin:7px 0}
+    .expert .alt{color:#f5d6ab}
+    .expert ul,.unknowns{margin:7px 0;padding-left:1.2rem;color:var(--muted);font-size:.8rem}
+    .expert li+li,.unknowns li+li{margin-top:5px}
+    .forecast-stage{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .forecast-card{border:1px solid #406277;border-radius:8px;background:#122b3b;padding:13px;margin:0 0 10px}
+    .forecast-card h3{color:var(--cyan)}.forecast-card p{font-size:.82rem;color:#d7e4e9;margin:8px 0}
+    .forecast-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+    .forecast-stat{background:#0d2231;border:1px solid var(--line);border-radius:7px;padding:9px 11px;font-size:.8rem;color:var(--muted)}
+    .forecast-stat strong{display:block;color:var(--text);font-size:1.2rem}
+    .forecast-details{font-size:.79rem;color:var(--muted);margin:14px 0}.forecast-details summary{cursor:pointer;color:var(--blue);font-weight:750}
+    .forecast-source{display:block;margin-top:9px}
+    .json{margin:12px 0 0;border:1px solid #36576d;border-radius:8px;padding:14px;background:#071521;color:#c5e4e8;max-height:500px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+    .boundary{border-left:3px solid #c89b53;background:#2a261f;color:#ead5b3;padding:10px 12px;border-radius:0 7px 7px 0;font-size:.8rem;margin:13px 0}
+    .bridge-value{font:.77rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c7e6ed;overflow-wrap:anywhere;margin:.24rem 0 .8rem}.bridge-note{border-left:2px solid var(--cyan);padding:.42rem .62rem;color:#cde6e9;background:#132e3a;font-size:.78rem}
+    .bridge-card{margin:0 0 16px}.bridge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bridge-grid>.bridge-note{grid-column:1/-1}
+    .research{margin:0 0 16px}.research-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}.research-grid>div{min-width:0}.research-observation{padding:10px 12px;margin:8px 0;background:#122a3c;border:1px solid var(--line);border-radius:7px;font-size:.81rem}.research-observation strong{color:var(--cyan);display:block;font:.7rem ui-monospace,SFMono-Regular,Consolas,monospace;margin-bottom:5px}.source-link{color:var(--blue);font-size:.78rem;overflow-wrap:anywhere}.source-link:hover{color:#cce2ff}.research-table{max-height:270px}.research-count{color:var(--cyan);font-weight:850}
+    .research-table table{min-width:480px}.research-table th:last-child{white-space:nowrap}
+    .research-catalog+.research-catalog{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+    .catalog-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .catalog-integrity{font:.7rem/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere;margin:9px 0 0}
+    .sources-panel{border-top:1px solid var(--line)}.sources-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+    .research-source{border:1px solid var(--line);border-radius:8px;background:#11283a;padding:10px 12px;min-width:0}
+    .research-source summary{cursor:pointer;color:var(--text);font-weight:750;overflow-wrap:anywhere}
+    .research-source p{font-size:.79rem;margin:8px 0;color:#d7e4e9}.research-source .source-limits{color:var(--amber)}
+    .research-source .source-availability{color:var(--muted);font-size:.72rem;margin-top:8px}
+    .overlap{border-top:1px solid var(--line);background:#0e2130}.overlap-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.overlap p{margin:.45rem 0;color:var(--muted);font-size:.8rem}.overlap-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.overlap-item{padding:.42rem .58rem;border:1px solid #456477;border-radius:6px;background:#132d3d;color:#d6eaf0;font:.75rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+    .foot{border-top:1px solid var(--line);padding:18px 0 26px;color:var(--muted);font-size:.76rem}
+    @media(max-width:1150px){.grid{grid-template-columns:1fr}.workspace{grid-template-columns:300px minmax(0,1fr)}}
+    @media(max-width:780px){.analysis-grid,.workspace,.research-grid,.bridge-grid,.sources-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.input-grid{grid-template-columns:1fr 1fr}.cases{max-height:320px}}
+    @media(max-width:510px){.shell{padding:0 13px}.mast-inner{align-items:flex-start;padding:12px 0;flex-direction:column}.mast-right{justify-content:flex-start}.input-grid,.forecast-stats{grid-template-columns:1fr}.metrics{gap:7px}.metric{padding:10px}.metric .value{font-size:1.35rem}.detail{padding:0 12px 12px}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to analysis</a>
+  <header class="mast">
+    <div class="shell mast-inner">
+      <div class="brand"><div class="mark" aria-hidden="true">C</div><div><strong>CITADEL</strong><small>Evidence console · local analysis</small></div></div>
+      <div class="mast-right"><span id="mode-pill" class="pill">No dataset</span><span id="connection-pill" class="pill">Connecting</span></div>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <div class="hero"><div class="eyebrow">CyberSentinel defensive capability</div><h1>Observe, forecast, and verify</h1><p>Import a bounded SIEM or cloud audit export, run the defender engine, and inspect cited behavior leads. The case forecast shows source-backed next-action watches; numerical transition estimates appear only when enough earlier cases from distinct entities exist. CyberSentinel can request the exact bounded case brief through its configured bridge.</p></div>
+    <p class="mission-note">Behavioral findings require analyst review. A matching pattern does not establish AI use, ARTEX identity, malicious intent, or safe recovery.</p>
+    <div class="grid">
+      <section class="card" aria-labelledby="ingest-heading">
+        <div class="card-head"><div><div class="section-kicker">01 · Data intake</div><h2 id="ingest-heading">Analyze a local export</h2><p class="sub">Data is processed by the local CITADEL service. No third-party endpoint is called by this console.</p></div></div>
+        <div class="card-body">
+          <input id="file-input" type="file" accept=".jsonl,.ndjson,.json,.csv,application/json,text/csv" hidden>
+          <div class="actions"><button id="choose-file" class="button" type="button">Choose export</button><span id="file-name" class="selected-file">No file selected</span></div>
+          <div class="input-grid">
+            <div class="field"><label for="profile">Mapping profile</label><select id="profile"><option value="normalized">Normalized event JSON</option><option value="splunk_web">Splunk web</option><option value="splunk_auth">Splunk authentication</option><option value="aws_cloudtrail">AWS CloudTrail</option></select></div>
+            <div class="field"><label for="format">File format</label><select id="format"><option value="jsonl">JSON Lines</option><option value="json">JSON document</option><option value="csv">CSV</option></select></div>
+            <div class="field"><label for="feed-id">Feed ID</label><input id="feed-id" type="text" value="local-export" maxlength="32" autocomplete="off" spellcheck="false"></div>
+          </div>
+          <div class="actions"><button id="import-button" class="button primary" type="button" disabled>Import and analyze</button><button id="demo-button" class="button secondary" type="button">Load synthetic dataset</button><button id="refresh-button" class="button secondary" type="button">Refresh</button></div>
+          <p class="note">Maximum import: 8 MiB and 10,000 records. Source labels and raw references are supplied by the export; independently verify original records before acting.</p>
+          <div id="message" class="notification" role="status" aria-live="polite" hidden></div>
+        </div>
+      </section>
+      <aside class="card" aria-labelledby="scope-heading">
+        <div class="card-head"><div><div class="section-kicker">Decision boundary</div><h2 id="scope-heading">What this view can prove</h2></div></div>
+        <div class="card-body">
+          <p class="sub">CounterChain scores observable behavior and preserves event citations. Coverage and provenance are reported separately from the behavioral finding.</p>
+          <div class="boundary">This console cannot verify a source collector, identify an AI operator from logs, approve containment, or attest recovery. CyberSentinel reads bounded case context through its separately configured MCP or HTTPS bridge.</div>
+          <p class="note">The synthetic dataset is a demonstration of the real engine. Imported exports remain source-supplied until checked against protected originals.</p>
+        </div>
+      </aside>
+    </div>
+    <section class="metrics" aria-label="Corpus metrics">
+      <div class="metric"><div id="event-count" class="value">0</div><div class="label">Events analyzed</div><div id="event-range" class="qual">No time range</div></div>
+      <div class="metric"><div id="case-count" class="value">0</div><div class="label">Behavior leads</div><div class="qual">Cases requiring review</div></div>
+      <div class="metric"><div id="source-count" class="value">0</div><div class="label">Reported sources</div><div class="qual">Source identity unverified</div></div>
+      <div class="metric"><div id="coverage-status" class="value">Unknown</div><div class="label">Collection coverage</div><div class="qual">Absent logs do not prove safety</div></div>
+    </section>
+    <section class="card bridge-card" aria-labelledby="integration-heading"><div class="card-head"><div><div class="section-kicker">Model integration</div><h2 id="integration-heading">CyberSentinel bridge</h2></div></div><div class="card-body bridge-grid"><div><label>Console store mode</label><div id="bridge-mode" class="bridge-value">Checking…</div></div><div><label>Security domain</label><div id="bridge-domain" class="bridge-value">—</div></div><div><label>Database path</label><div id="bridge-path" class="bridge-value">—</div></div><div id="bridge-note" class="bridge-note">The model bridge is configured separately.</div></div></section>
+    <div class="analysis-grid">
+      <section class="card" aria-labelledby="timeline-heading"><div class="card-head"><div><div class="section-kicker">02 · Corpus shape</div><h2 id="timeline-heading">Event timeline</h2><p class="sub">Counts by observed time bucket in the loaded dataset.</p></div><span id="timeline-count" class="pill">0 buckets</span></div><div class="card-body"><div id="timeline-chart" class="chart" role="img" aria-label="No events loaded"></div><div class="chart-legend"><span id="timeline-start">—</span><span id="timeline-end">—</span></div><p id="timeline-empty" class="empty">Import an export or load the synthetic dataset to see the actual analyzed event distribution.</p></div></section>
+      <section class="card" aria-labelledby="coverage-heading"><div class="card-head"><div><div class="section-kicker">Source health</div><h2 id="coverage-heading">Coverage and provenance</h2><p class="sub">Source counts are observations, not a feed-completeness guarantee.</p></div></div><div class="card-body"><div id="source-bars"></div><div class="kicker">Event families</div><div id="event-types" class="chips"></div><ul id="coverage-warnings" class="warnings"></ul></div></section>
+    </div>
+      <section class="card research" aria-labelledby="research-heading"><div class="card-head"><div><div class="section-kicker">Public evidence · separate from local telemetry</div><h2 id="research-heading">ARTEX research desk</h2><p class="sub">First-party incident reporting and published indicators inform hypotheses. They are not imported events and do not establish detector recall.</p></div><span id="research-status" class="pill">Loading research</span></div><div class="card-body research-grid"><div><h3 id="research-case-title">First-party incident</h3><p id="research-attribution" class="sub">Loading cited research…</p><div id="research-observations"></div><div id="research-source"></div></div><div><section class="research-catalog" aria-labelledby="preliminary-heading"><h3 id="preliminary-heading">Preliminary advisory v1.0 <span id="ioc-count" class="research-count">—</span></h3><p class="sub">These 48 published indicators supply the exact, time-bounded overlap review below.</p><div id="ioc-table" class="table-wrap research-table"><div class="empty">Loading advisory indicators…</div></div><div class="actions"><button id="load-all-iocs" class="button small secondary" type="button" hidden>Show all published indicators</button></div><p id="ioc-boundary" class="note"></p></section><section class="research-catalog" aria-labelledby="v16-heading"><div class="catalog-heading"><h3 id="v16-heading">Detailed report v1.6 <span id="v16-count" class="research-count">—</span></h3><span id="v16-status" class="pill">Loading</span></div><p class="sub">A separate 77-indicator research catalog. These rows are not used by the automatic v1.0 overlap comparison.</p><div id="v16-table" class="table-wrap research-table"><div class="empty">Loading report indicators…</div></div><div class="actions"><button id="load-all-v16" class="button small secondary" type="button" hidden>Show all v1.6 indicators</button></div><div id="v16-source"></div><p id="v16-integrity" class="catalog-integrity"></p><p id="v16-boundary" class="note">A published indicator is not an ARTEX attribution verdict.</p></section></div></div><div class="card-body sources-panel" aria-labelledby="sources-heading"><div class="catalog-heading"><div><div class="section-kicker">Provenance ledger</div><h3 id="sources-heading">Research sources <span id="sources-count" class="research-count">—</span></h3></div><span id="sources-status" class="pill">Loading</span></div><p class="sub">Inspect published evidence, source links, raw-export availability, and limits. These entries are not ordered by confidence or risk.</p><div id="research-source-grid" class="sources-grid"><div class="empty">Loading source catalog…</div></div><div class="actions"><button id="load-all-sources" class="button small secondary" type="button" hidden>Show all research sources</button></div><p id="sources-integrity" class="catalog-integrity"></p></div><div class="card-body overlap"><div class="overlap-head"><div><div class="section-kicker">Enrichment · latest import only</div><h3>Preliminary v1.0 IOC overlaps</h3></div><span id="overlap-count" class="pill">Not run</span></div><p id="overlap-context">Import telemetry to compare exact, time-bounded public indicators for analyst review.</p><div id="overlap-list" class="overlap-list"></div><p id="overlap-boundary">An overlap is not a CounterChain case or an ARTEX attribution verdict.</p></div></section>
+    <div class="workspace">
+      <section class="card" aria-labelledby="cases-heading"><div class="card-head"><div><div class="section-kicker">03 · Review queue</div><h2 id="cases-heading">Behavior leads</h2><p class="sub">Select a case to trace the exact events and rule conditions.</p></div></div><div id="case-list" class="cases"><div class="empty">No cases yet.</div></div></section>
+      <section class="card" aria-labelledby="detail-heading"><div id="case-detail" class="detail"><div class="detail-head"><div class="section-kicker">04 · Evidence workbench</div><div class="detail-title"><h2 id="detail-heading">Select a case</h2></div><p class="detail-summary">Findings, event references, competing explanations, and the model brief appear here after a case is selected.</p></div></div></section>
+    </div>
+  </main>
+  <footer class="foot"><div class="shell">CITADEL · Local defensive analysis · Imported evidence and synthetic exercises remain explicitly separated. No automated response action is available in this console.</div></footer>
+  <script>
+    "use strict";
+    const byId = id => document.getElementById(id);
+    const session = document.querySelector('meta[name="citadel-session"]').content;
+    const app = {overview:null, research:null, researchV16:null, researchSources:null, selectedId:null, selectedTab:"findings", timelineExpanded:false, busy:false, readOnly:false};
+    const fmt = value => Number(value || 0).toLocaleString();
+    const txt = (id,value) => {byId(id).textContent = value == null ? "—" : String(value)};
+    const el = (tag,value,className) => {const n=document.createElement(tag);if(value!==undefined)n.textContent=String(value);if(className)n.className=className;return n};
+    const add = (parent,...children) => {for(const child of children)parent.appendChild(child);return parent};
+    const clear = id => byId(id).replaceChildren();
+    const array = value => Array.isArray(value) ? value : [];
+    const pairs = value => Array.isArray(value) ? value.map(x=>[x.name??x.source??x.type??x.bucket??"",Number(x.count)||0]) : value && typeof value==="object" ? Object.entries(value).map(([k,v])=>[k,Number(v)||0]) : [];
+    const identity = entity => entity && typeof entity==="object" ? Object.entries(entity).map(([k,v])=>k+": "+String(v)).join(" · ") : "Unknown entity";
+    const priority = value => ["critical","high","medium"].includes(value) ? value : "low";
+    const date = value => value ? String(value).replace(".000000Z","Z") : "—";
+    function notice(message,error=false){const n=byId("message");n.textContent=message;n.className=error?"notification error":"notification";n.hidden=!message}
+    function connection(ok){const n=byId("connection-pill");n.textContent=ok?"Local service connected":"Service unavailable";n.className=ok?"pill good":"pill bad"}
+    function busy(value){app.busy=value;byId("import-button").disabled=value||app.readOnly||!byId("file-input").files.length;byId("demo-button").disabled=value||app.readOnly;byId("refresh-button").disabled=value;byId("choose-file").disabled=value||app.readOnly}
+    async function api(path,options={}){
+      const headers=new Headers(options.headers||{});
+      headers.set("X-CITADEL-Session",session);
+      if(options.method==="POST")headers.set("X-CITADEL-Console","1");
+      const response=await fetch(path,{...options,headers,mode:"same-origin",credentials:"same-origin",cache:"no-store"});
+      let body;
+      try{body=await response.json()}catch{throw new Error("The local service returned an unreadable response")}
+      if(!response.ok){const problem=body&&body.error;const failure=new Error(typeof problem==="string"?problem:problem?.message||body?.message||"Request failed ("+response.status+")");failure.details=problem?.details;throw failure}
+      return body;
+    }
+    function renderMode(overview){
+      const mode=overview.mode||overview.corpus?.mode||"empty";
+      const badge=byId("mode-pill");
+      const synthetic=String(mode).includes("synthetic")||String(mode).includes("demo");
+      badge.textContent=mode==="attached_read_only"?"Approved read-only store":synthetic?"Synthetic dataset":mode==="empty"?"No dataset":"Imported dataset";
+      badge.className=synthetic?"pill warn":mode==="empty"?"pill":"pill good";
+    }
+    function renderBridge(overview){
+      const bridge=overview.bridge||{};app.readOnly=bridge.read_only===true;
+      txt("bridge-mode",app.readOnly?"Approved persistent store · read-only":"Local temporary analysis store");
+      txt("bridge-domain",bridge.security_domain||overview.coverage?.security_domain||"Unknown");
+      txt("bridge-path",bridge.db_path||"Not available");
+      txt("bridge-note",app.readOnly?"Import and synthetic reset are disabled. This console reads the approved store; the separate MCP/HTTPS bridge must be configured to the same store and domain.":"This is a temporary analysis store. CyberSentinel is not automatically connected. Configure MCP or HTTPS to the current database and security domain; restart the reader after any import that swaps the database path.");
+      busy(false);
+    }
+    function renderMetrics(overview){
+      const corpus=overview.corpus||{};
+      const coverage=overview.coverage||{};
+      const cases=array(overview.incidents?.incidents||overview.incidents);
+      const sources=pairs(corpus.by_source||coverage.source_counts);
+      txt("event-count",fmt(corpus.events??corpus.event_count??coverage.events_total));
+        txt("case-count",fmt(overview.incident_total??overview.incidents?.total??corpus.incidents??cases.length));
+      txt("source-count",fmt(sources.length));
+      txt("coverage-status",String(coverage.status||"unknown").replaceAll("_"," "));
+      txt("event-range",coverage.first_event&&coverage.last_event?date(coverage.first_event)+" → "+date(coverage.last_event):"No time range");
+    }
+    function renderTimeline(overview){
+      const timeline=array(overview.corpus?.timeline||overview.timeline);
+      const chart=byId("timeline-chart");chart.replaceChildren();
+      byId("timeline-empty").hidden=timeline.length>0;
+      txt("timeline-count",fmt(timeline.length)+" buckets");
+      txt("timeline-start",timeline.length?date(timeline[0].bucket||timeline[0].time):"—");
+      txt("timeline-end",timeline.length?date(timeline[timeline.length-1].bucket||timeline[timeline.length-1].time):"—");
+      chart.setAttribute("aria-label",timeline.length?timeline.map(x=>date(x.bucket||x.time)+": "+fmt(x.count)).join("; "):"No events loaded");
+      const max=Math.max(1,...timeline.map(x=>Number(x.count)||0));
+      for(const point of timeline.slice(0,120)){
+        const item=el("div",undefined,"chart-item"),bar=el("div",undefined,"chart-bar h"+Math.max(1,Math.ceil(10*(Number(point.count)||0)/max)));
+        item.title=date(point.bucket||point.time)+" · "+fmt(point.count)+" events";
+        item.setAttribute("aria-hidden","true");
+        add(item,bar);chart.appendChild(item);
+      }
+    }
+    function renderCoverage(overview){
+      const coverage=overview.coverage||{},corpus=overview.corpus||{};
+      const sources=pairs(corpus.by_source||coverage.source_counts).sort((a,b)=>b[1]-a[1]).slice(0,12);
+      const box=byId("source-bars");box.replaceChildren();
+      if(!sources.length)box.appendChild(el("div","No source records loaded.","empty"));
+      const maximum=Math.max(1,...sources.map(x=>x[1]));
+      for(const [name,count] of sources){
+        const row=el("div",undefined,"source-row"),track=el("div",undefined,"source-track"),fill=el("div",undefined,"source-fill w"+Math.max(1,Math.ceil(count*10/maximum)));
+        add(track,fill);add(row,el("span",name),el("strong",fmt(count)),track);box.appendChild(row);
+      }
+      const types=byId("event-types");types.replaceChildren();
+      for(const [name,count] of pairs(corpus.by_type||coverage.event_type_counts).slice(0,12))types.appendChild(el("span",name+" · "+fmt(count),"chip"));
+      if(!types.children.length)types.appendChild(el("span","No event types loaded","chip"));
+      const warnings=byId("coverage-warnings");warnings.replaceChildren();
+      const list=array(coverage.warnings);
+      if(!list.length)list.push("Collection completeness has not been independently verified.");
+      for(const warning of list.slice(0,8))warnings.appendChild(el("li",warning));
+    }
+    function renderOverlap(overview){
+      const overlap=overview.public_ioc_overlap||{},ready=overlap.status==="public_ioc_overlap_for_review",unavailable=overlap.status==="unavailable",matches=array(overlap.matches);
+      const badge=byId("overlap-count");badge.textContent=unavailable?"Unavailable":ready?fmt(overlap.match_count||0)+" overlaps":"Not run";badge.className=unavailable?"pill bad":ready&&overlap.match_count?"pill warn":"pill";
+      txt("overlap-context",unavailable?"Public IOC comparison is unavailable. The telemetry import can still be analyzed; zero must not be read as no overlap.":ready?"Compared "+fmt(overlap.event_count||0)+" records in the latest imported batch against exact fields and publisher time windows.":"This comparison runs on an operator-imported batch. Synthetic and attached stores are not matched here.");
+      const list=byId("overlap-list");list.replaceChildren();
+      for(const match of matches.slice(0,20))list.appendChild(el("div",String(match.event_id||"event?")+" ↔ "+String(match.indicator_id||"indicator?")+" · "+String(match.field||"field?"),"overlap-item"));
+      if(ready&&Number(overlap.match_count)===0)list.appendChild(el("div","No exact overlap in the latest import; this is not a clean bill of health.","note"));
+      txt("overlap-boundary",overlap.use_boundary||"Public indicators are research leads only. No automatic block or ARTEX attribution follows from an overlap.");
+      if(overlap.truncated||matches.length>20)list.appendChild(el("div","Showing first 20 cited overlaps. Full bounded result remains available through the local API.","note"));
+    }
+    function renderCaseList(overview){
+      const cases=array(overview.incidents?.incidents||overview.incidents);
+      const list=byId("case-list");list.replaceChildren();
+      if(!cases.length){list.appendChild(el("div","No behavior leads in the loaded records. Check source coverage and rule applicability before interpreting this as a clean result.","empty"));app.selectedId=null;renderEmptyDetail();return}
+      for(const item of cases.slice(0,100)){
+        const button=el("button",undefined,"case-btn"+(item.incident_id===app.selectedId?" selected":""));
+        button.type="button";button.dataset.caseId=item.incident_id;
+        const top=el("div",undefined,"case-top"),badge=el("span",item.review_priority||"review","priority "+priority(item.review_priority));
+        add(top,el("span",item.incident_id,"case-id"),badge);
+        add(button,top,el("div",identity(item.entity),"case-entity"),el("div",date(item.first_seen)+" → "+date(item.last_seen),"case-time"));
+        button.addEventListener("click",()=>selectCase(item.incident_id));
+        list.appendChild(button);
+      }
+      if(!app.selectedId||!cases.some(x=>x.incident_id===app.selectedId))selectCase(cases[0].incident_id);
+    }
+    function renderEmptyDetail(){const detail=byId("case-detail");detail.replaceChildren();const head=el("div",undefined,"detail-head");add(head,el("div","04 · Evidence workbench","section-kicker"),el("h2","Select a case"),el("p","Findings, event references, competing explanations, and the model brief appear here after a case is selected.","detail-summary"));detail.appendChild(head)}
+    function sectionTitle(text){return el("div",text,"kicker")}
+    function renderFindings(panel,data){
+      const caseData=data.case||{},findings=array(caseData.findings);
+      if(!findings.length)panel.appendChild(el("div","No findings on this case.","empty"));
+      for(const f of findings){
+        const card=el("article",undefined,"finding"),top=el("div",undefined,"finding-top");
+        add(top,el("h3",f.label||f.rule_id||"Behavior finding"),el("span",f.review_priority||"review","priority "+priority(f.review_priority)));
+        add(card,top,el("p",f.summary||"No summary supplied."));
+        if(f.caveat)card.appendChild(el("p",f.caveat,"caveat"));
+        const chips=el("div",undefined,"chips");
+        chips.appendChild(el("span",f.rule_id||"rule unknown","chip"));
+        for(const id of array(f.evidence_event_ids).slice(0,12))chips.appendChild(el("span",id,"chip"));
+        card.appendChild(chips);panel.appendChild(card);
+      }
+      panel.appendChild(sectionTitle("Observed event timeline"));
+      const timeline=array(caseData.timeline);
+      renderEventTable(panel,timeline,app.timelineExpanded?80:20);
+      if(timeline.length>20){const more=el("button",app.timelineExpanded?"Show first 20 events":"Show up to 80 events","button small secondary");more.type="button";more.addEventListener("click",()=>{app.timelineExpanded=!app.timelineExpanded;renderDetail(data)});panel.appendChild(more)}
+      if(caseData.timeline_truncated||caseData.findings_truncated)panel.appendChild(el("p","This view is truncated; use the case and evidence read tools for bounded follow-up.","note"));
+    }
+    function renderEventTable(panel,events,limit){
+      if(!events.length){panel.appendChild(el("div","No event rows are available for this view.","empty"));return}
+      const wrap=el("div",undefined,"table-wrap"),table=el("table"),head=el("thead"),tr=el("tr");
+      for(const name of ["UTC time","Event / source","Type","Actor / source","Action / path","Outcome"])tr.appendChild(el("th",name));
+      head.appendChild(tr);table.appendChild(head);
+      const body=el("tbody");
+      for(const ev of events.slice(0,limit)){
+        const row=el("tr");
+        for(const value of [date(ev.timestamp),String(ev.event_id||"")+" · "+String(ev.source||""),ev.event_type||"",ev.actor||ev.source_ip||"",ev.action||ev.path||"",ev.outcome||""]){row.appendChild(el("td",value))}
+        body.appendChild(row);
+      }
+      table.appendChild(body);wrap.appendChild(table);panel.appendChild(wrap);
+      if(events.length>limit)panel.appendChild(el("p","Showing "+fmt(limit)+" of "+fmt(events.length)+" bounded rows.","note"));
+    }
+    function renderExpert(panel,data){
+      const expert=data.expert||{};
+      panel.appendChild(el("p",expert.competing_explanation_policy||"Compare each behavior lead with authorized workflows and protected source records.","sub"));
+      const cards=array(expert.inference_cards);
+      if(!cards.length)panel.appendChild(el("div","No expert inference cards are available for this case.","empty"));
+      for(const item of cards.slice(0,20)){
+        const card=el("article",undefined,"expert");
+        add(card,el("h3",item.title||item.hypothesis_id||"Hypothesis"),el("p",item.reason||""));
+        if(item.benign_alternative)card.appendChild(el("p","Authorized lookalike: "+item.benign_alternative,"alt"));
+        const cites=array(item.evidence_event_ids);
+        if(cites.length){const chips=el("div",undefined,"chips");for(const id of cites.slice(0,12))chips.appendChild(el("span",id,"chip"));card.appendChild(chips)}
+        const questions=array(item.verification_questions);
+        if(questions.length){card.appendChild(sectionTitle("Verify before response"));const list=el("ul");for(const q of questions.slice(0,5))list.appendChild(el("li",q));card.appendChild(list)}
+        panel.appendChild(card);
+      }
+      panel.appendChild(sectionTitle("Remaining unknowns"));
+      const unknowns=el("ul",undefined,"unknowns");
+      for(const item of array(expert.unknowns).slice(0,12))unknowns.appendChild(el("li",item));
+      if(!unknowns.children.length)unknowns.appendChild(el("li","Source authenticity and authorization require independent review."));
+      panel.appendChild(unknowns);
+    }
+    function renderAssessment(panel,data){
+      const assessment=data.ai_assessment||{},attribution=assessment.attribution||{};
+      panel.appendChild(el("div","AI use: "+String(attribution.ai_use||"unproven")+" · ARTEX use: "+String(attribution.artex_use||"unproven"),"boundary"));
+      panel.appendChild(el("p",attribution.reason||"Behavioral evidence alone does not identify an AI model or offensive framework.","sub"));
+      const signals=array(assessment.signals);
+      panel.appendChild(sectionTitle("Cited behavior signals"));
+      if(!signals.length)panel.appendChild(el("div","No case-local signals are available.","empty"));
+      for(const signal of signals.slice(0,20)){
+        const card=el("article",undefined,"expert");add(card,el("h3",signal.title||signal.signal_kind||"Signal"),el("p",signal.rule_id||""));
+        if(signal.benign_alternative)card.appendChild(el("p","Authorized lookalike: "+signal.benign_alternative,"alt"));
+        const chips=el("div",undefined,"chips");for(const id of array(signal.evidence_event_ids).slice(0,12))chips.appendChild(el("span",id,"chip"));card.appendChild(chips);panel.appendChild(card);
+      }
+      panel.appendChild(sectionTitle("Missing stages and corroboration"));
+      const list=el("ul",undefined,"unknowns");
+      for(const stage of array(assessment.unknown_stages).slice(0,12))list.appendChild(el("li","Unknown stage: "+stage));
+      for(const item of array(attribution.requires_for_corroboration).slice(0,8))list.appendChild(el("li",item));
+      if(!list.children.length)list.appendChild(el("li","Review original records, actor joins, coverage, and approved activity."));
+      panel.appendChild(list);
+      renderIntentArtifacts(panel,data);
+    }
+    function renderIntentArtifacts(panel,data){
+      const trace=data.intent_artifacts||{},sequence=trace.sequence||{},hits=array(trace.hits);
+      panel.appendChild(sectionTitle("Intent artifact trace"));
+      panel.appendChild(el("p","A case-local search for contextual i<N> strings in rule-cited event fields. These strings are user-controllable observations, not access to an agent's private reasoning.","sub"));
+      const summary=el("div",undefined,"forecast-card");
+      const headline=hits.length?fmt(hits.length)+" cited marker sightings":trace.status==="partial"?"No markers in examined fields; citations incomplete":"No contextual markers in cited events";
+      add(summary,el("h3",headline),el("p","Trace status: "+stageName(trace.status||"unavailable")+" · sequence review: "+stageName(sequence.status||"unavailable")+" · cited events examined: "+fmt(trace.cited_events_examined),"sub"));
+      if(sequence.interpretation)summary.appendChild(el("p",sequence.interpretation,"note"));
+      panel.appendChild(summary);
+      for(const hit of hits.slice(0,16)){
+        const card=el("div",undefined,"forecast-card");
+        add(card,el("h3",String(hit.marker||"marker")+" · "+String(hit.field||"field")),el("p",String(hit.event_id||"event unavailable")+" · "+date(hit.observed_at)+" · "+String(hit.anchor_kind||"contextual match"),"sub"));
+        panel.appendChild(card);
+      }
+      if(hits.length>16||trace.hits_truncated)panel.appendChild(el("p","Showing the first 16 bounded sightings. Use the case read tool for the complete returned trace.","note"));
+      const gaps=array(sequence.gap_examples);
+      if(gaps.length){panel.appendChild(sectionTitle("Observed counter gaps"));const list=el("ul",undefined,"unknowns");for(const gap of gaps.slice(0,8))list.appendChild(el("li",String(gap.from_marker||"?")+" → "+String(gap.to_marker||"?")+": "+fmt(gap.intervening_sequence_values)+" intervening numeric values; unseen intents cannot be counted from this gap."));panel.appendChild(list)}
+      panel.appendChild(el("div",trace.attribution?.reason||"A marker does not identify ARTEX, an operator, or an AI model.","boundary"));
+      if(trace.source)panel.appendChild(researchSourceAnchor(trace.source));
+    }
+    function forecastSource(value){
+      const approved=new Map([
+        ["https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-10-30-activity-using-ARTEX-agentic-AI.txt","Unit 42 first-party activity report"],
+        ["https://bitrise.io/artex-incident-report","Bitrise first-party incident report"]
+      ]);
+      if(!approved.has(value))return el("span","Source reference unavailable","source-link forecast-source");
+      const link=el("a",approved.get(value),"source-link forecast-source");link.href=value;link.target="_blank";link.rel="noopener noreferrer";return link;
+    }
+    function fraction(value){const n=Number(value);return Number.isFinite(n)&&n>=0&&n<=1?(100*n).toFixed(1)+"%":"—"}
+    function stageName(value){return typeof value==="string"?value.replaceAll("_"," "):"unknown"}
+    function forecastReason(code){
+      const reasons={
+        invalid_case:"The case is invalid.",truncated_case_evidence:"The case evidence is truncated.",
+        unbounded_or_missing_timeline:"A bounded event timeline is unavailable.",invalid_timeline_row:"An event row lacks a valid ID or time.",
+        duplicate_timeline_event_id:"The timeline has duplicate event IDs.",truncated_stage_citations:"Stage citations are truncated.",
+        missing_cited_timeline_event:"A cited event is missing from the timeline.",ambiguous_simultaneous_stages:"Different stages share an indistinguishable timestamp.",
+        no_cited_stage_in_timeline:"No rule-cited stage appears in the timeline.",invalid_case_end_time:"The case end time is invalid.",
+        missing_security_domain:"The case security domain is unavailable.",missing_stable_entity_key:"The case has no stable entity key.",
+        uncited_events_after_last_stage:"Uncited later events could change the latest stage.",
+        too_few_distinct_entity_observed_transitions:"Too few earlier cases from distinct entities have an observed next stage."
+      };
+      return reasons[code]||"The required evidence is unavailable.";
+    }
+    function renderForecast(panel,data){
+      const forecast=data.forecast||data.behavior_forecast||{};
+      const summary=forecast.reference_summary||{},status=forecast.status||"unavailable";
+      panel.appendChild(el("p","This view anticipates the next observable action family from a cited case stage. It cannot read an operator's hidden thoughts or establish which framework produced the activity.","sub"));
+      panel.appendChild(el("div","AI-use and ARTEX-use probabilities: not estimated. No automatic response is issued.","boundary"));
+      if(!forecast.current_stage){
+        panel.appendChild(el("div","No defensible stage forecast: "+forecastReason(forecast.abstention_reason)+" Inspect coverage and source records.","empty"));
+        return;
+      }
+      const stage=el("div",undefined,"forecast-stage");
+      add(stage,el("span","Latest cited stage","section-kicker"),el("strong",stageName(forecast.current_stage)),el("span",date(forecast.current_stage_observed_at),"case-time"));
+      panel.appendChild(stage);
+      const ids=array(forecast.current_stage_evidence_event_ids);
+      if(ids.length){const chips=el("div",undefined,"chips");for(const id of ids.slice(0,24))chips.appendChild(el("span",id,"chip"));panel.appendChild(chips)}
+      panel.appendChild(sectionTitle("Next actions to watch for"));
+      const cards=array(forecast.watch_hypotheses);
+      if(!cards.length)panel.appendChild(el("div","No source-backed next-stage watch is defined for this stage. Continue monitoring case evidence and coverage.","empty"));
+      for(const item of cards.slice(0,12)){
+        const card=el("article",undefined,"forecast-card");
+        add(card,el("h3",item.title||stageName(item.next_observable_stage)),el("p",item.reasoning_hypothesis||""));
+        const feeds=array(item.required_feeds);
+        if(feeds.length){card.appendChild(el("div","Feeds to check","section-kicker"));const chips=el("div",undefined,"chips");for(const feed of feeds.slice(0,12))chips.appendChild(el("span",feed,"chip"));card.appendChild(chips)}
+        card.appendChild(forecastSource(item.source));
+        card.appendChild(el("p",item.meaning||"Hypothesis only; likelihood is not estimated from public reports.","note"));
+        panel.appendChild(card);
+      }
+      panel.appendChild(sectionTitle("Statistical estimate"));
+      if(status==="conditional_estimate"){
+        const estimates=array(forecast.conditional_next_stage_estimates),stats=el("div",undefined,"forecast-stats");
+        add(stats,add(el("div",undefined,"forecast-stat"),el("strong",fmt(summary.observed_next_stage_cases)),el("span","Earlier cases with an observed successor")),add(el("div",undefined,"forecast-stat"),el("strong",fmt(summary.right_censored_cases)),el("span","Cases without an observed successor")));
+        panel.appendChild(stats);
+        for(const item of estimates.slice(0,12)){
+          const interval=array(item.wilson_95_interval),card=el("article",undefined,"forecast-card");
+          add(card,el("h3",item.title||stageName(item.next_stage)),el("p",fraction(item.conditional_share)+" of observed next-stage transitions · "+fmt(item.observed_reference_cases)+" earlier cases"));
+          if(interval.length===2)card.appendChild(el("p","Wilson 95% interval: "+fraction(interval[0])+"–"+fraction(interval[1]),"sub"));
+          if(Number.isFinite(Number(item.median_elapsed_seconds_among_observed)))card.appendChild(el("p","Median observed gap: "+fmt(item.median_elapsed_seconds_among_observed)+" seconds; this is not a time-to-event forecast.","note"));
+          panel.appendChild(card);
+        }
+      }else{
+        panel.appendChild(el("div","No numerical next-stage estimate. "+forecastReason(forecast.abstention_reason)+" "+fmt(summary.observed_next_stage_cases)+" observed transitions from distinct earlier entities are eligible; at least "+fmt(summary.minimum_observed_transitions_for_estimate||20)+" are required. These watch cards are qualitative hypotheses, not probabilities.","empty"));
+      }
+      const details=el("details",undefined,"forecast-details"),title=el("summary","Method and evidence limits");details.appendChild(title);
+      add(details,el("p",forecast.statistical_scope||"Estimates are conditional on a later distinct stage being observed in earlier local cases."),el("p","Distinct entity keys reduce duplicate observations; they do not establish statistical independence.","note"),el("p","Cases examined: "+fmt(summary.cases_examined)+" · same-stage eligible: "+fmt(summary.eligible_same_stage_cases)+" · right censored: "+fmt(summary.right_censored_cases)+".","note"),el("p","Calibration: "+String(forecast.calibration_status||"not validated")+". Coverage, source authenticity, and authorized lookalikes need separate review.","note"));
+      panel.appendChild(details);
+    }
+    function renderEvidence(panel,data){
+      const evidence=data.evidence||{};
+      panel.appendChild(el("p","Only source events cited by active findings are exposed here. Source-supplied references require verification against protected originals.","sub"));
+      renderEventTable(panel,array(evidence.events),50);
+      panel.appendChild(el("div","Evidence in this local analysis is source-supplied and unverified. The console does not certify collection completeness or chain of custody.","boundary"));
+    }
+    function renderBrief(panel,data){
+      const brief=data.brief||{};
+      panel.appendChild(el("p","The bounded read projection below is the case context CyberSentinel can request through the configured model bridge. It contains citations and limits; it grants no response authority.","sub"));
+      panel.appendChild(el("pre",JSON.stringify(brief,null,2),"json"));
+      panel.appendChild(el("div","AI use and ARTEX identity remain unproven unless separately corroborated by authenticated evidence.","boundary"));
+    }
+    function sourceAnchor(value,label){
+      try{const url=new URL(value);if(url.protocol!=="https:"||url.hostname!=="bitrise.io")return el("span",value||"Source URL unavailable","source-link");
+        const link=el("a",label||url.href,"source-link");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";return link}
+      catch{return el("span",value||"Source URL unavailable","source-link")}
+    }
+    function renderResearch(data){
+      const record=data.casebook?.case||{},iocs=data.iocs||{};
+      txt("research-case-title",record.title||"First-party incident");
+      const attribution=record.attribution||{};
+      txt("research-attribution",attribution.evidence||"Public case detail unavailable.");
+      const observations=byId("research-observations");observations.replaceChildren();
+      for(const item of array(record.observations).slice(0,3)){const box=el("div",undefined,"research-observation");add(box,el("strong",item.observation_id||item.evidence_kind||"Reported observation"),el("span",item.statement||""));observations.appendChild(box)}
+      if(!observations.children.length)observations.appendChild(el("div","No first-party observation available.","empty"));
+      const source=byId("research-source");source.replaceChildren();
+      const first=array(record.sources)[0];
+      if(first){source.appendChild(el("span","Source: ","note"));source.appendChild(sourceAnchor(first.url,first.publisher+" · "+first.title));source.appendChild(el("p","External citation. Open only from an approved research environment with network access.","note"))}
+      if(attribution.limit)source.appendChild(el("p",attribution.limit,"note"));
+      const indicators=array(iocs.indicators),tableBox=byId("ioc-table");tableBox.replaceChildren();
+      txt("ioc-count",fmt(indicators.length)+" of "+fmt(iocs.total??indicators.length)+" shown");
+      byId("load-all-iocs").hidden=indicators.length>=Number(iocs.total??indicators.length);
+      if(indicators.length){const table=el("table"),head=el("thead"),tr=el("tr"),body=el("tbody");
+        for(const name of ["Type","Published indicator","Confidence"])tr.appendChild(el("th",name));head.appendChild(tr);table.appendChild(head);
+        for(const item of indicators.slice(0,100)){const row=el("tr");for(const value of [item.indicator_type||"",item.indicator||"",item.confidence||""])row.appendChild(el("td",value));body.appendChild(row)}
+        table.appendChild(body);tableBox.appendChild(table)}else tableBox.appendChild(el("div","No published indicators available.","empty"));
+      txt("ioc-boundary",iocs.use_boundary||"Published indicators are research context, not proof that a local case used ARTEX. Original victim telemetry is not included.");
+      const status=byId("research-status");status.textContent="Public source · no raw telemetry";status.className="pill warn";
+    }
+    async function loadResearch(){
+      try{app.research=await api("/api/research");renderResearch(app.research)}
+      catch(error){const status=byId("research-status");status.textContent="Research unavailable";status.className="pill bad";txt("research-attribution","Public research could not be loaded: "+error.message);clear("research-observations");clear("ioc-table")}
+    }
+    async function loadAllIocs(){
+      if(!app.research)return;
+      const button=byId("load-all-iocs");button.disabled=true;
+      try{
+        const original=app.research.iocs||{},indicators=array(original.indicators).slice(),total=Math.min(100,Number(original.total)||indicators.length);
+        while(indicators.length<total){const page=await api("/api/research/iocs?offset="+indicators.length+"&limit=25");const next=array(page.indicators);if(!next.length)break;indicators.push(...next)}
+        app.research.iocs={...original,indicators};renderResearch(app.research);
+      }catch(error){txt("ioc-boundary","Indicator page unavailable: "+error.message+". The first page remains visible.")}
+      finally{button.disabled=false}
+    }
+    function renderResearchV16(data){
+      const indicators=array(data.indicators),tableBox=byId("v16-table");tableBox.replaceChildren();
+      txt("v16-count",fmt(indicators.length)+" of "+fmt(data.total??indicators.length)+" shown");
+      byId("load-all-v16").hidden=indicators.length>=Number(data.total??indicators.length);
+      const status=byId("v16-status");status.textContent="Pinned public source";status.className="pill good";
+      if(indicators.length){
+        const table=el("table"),head=el("thead"),tr=el("tr"),body=el("tbody");
+        for(const name of ["ID","Type","Published indicator","Use"])tr.appendChild(el("th",name));
+        head.appendChild(tr);table.appendChild(head);
+        for(const item of indicators.slice(0,100)){
+          const row=el("tr"),use=String(item.siem_use||"")+" · "+String(item.scope||"")+(item.new_in_report?" · new in v1.6":"");
+          for(const value of [item.indicator_id||"",item.indicator_type||"",item.indicator||"",use])row.appendChild(el("td",value));
+          body.appendChild(row);
+        }
+        table.appendChild(body);tableBox.appendChild(table);
+      }else tableBox.appendChild(el("div","No report indicators available.","empty"));
+      const source=byId("v16-source");source.replaceChildren();
+      if(data.source_url)source.appendChild(sourceAnchor(data.source_url,"Bitrise detailed incident report v1.6"));
+      txt("v16-integrity","Offline asset SHA-256: "+String(data.asset_sha256||"unavailable")+" · report version "+String(data.report_version||"unknown")+" · raw victim telemetry: "+(data.raw_telemetry_included===false?"not included":"status unknown"));
+      txt("v16-boundary",data.use_boundary||"Published indicators are research leads, not proof of ARTEX, AI use, compromise, or intent.");
+    }
+    async function loadResearchV16(){
+      try{app.researchV16=await api("/api/research/indicators-v16");renderResearchV16(app.researchV16)}
+      catch(error){const status=byId("v16-status");status.textContent="Catalog unavailable";status.className="pill bad";byId("v16-table").replaceChildren(el("div","The pinned v1.6 catalog could not be loaded: "+error.message,"empty"));txt("v16-integrity","Integrity or source check unavailable. No indicator comparison was made.")}
+    }
+    async function loadAllV16(){
+      if(!app.researchV16)return;
+      const button=byId("load-all-v16");button.disabled=true;
+      try{
+        const original=app.researchV16,indicators=array(original.indicators).slice(),total=Math.min(100,Number(original.total)||indicators.length);
+        while(indicators.length<total){const page=await api("/api/research/indicators-v16?offset="+indicators.length+"&limit=25");const next=array(page.indicators);if(!next.length)break;indicators.push(...next)}
+        app.researchV16={...original,indicators};renderResearchV16(app.researchV16);
+      }catch(error){txt("v16-boundary","Report indicator page unavailable: "+error.message+". Previously loaded rows remain visible.")}
+      finally{button.disabled=false}
+    }
+    function researchSourceAnchor(value){
+      const hosts=new Set(["github.com","bitrise.io","aws.amazon.com","research.checkpoint.com","cloud.google.com","securitylabs.datadoghq.com","www.wiz.io","webdecoy.com","www.microsoft.com","blog.previdian.com"]);
+      try{const url=new URL(value);if(url.protocol!=="https:"||!hosts.has(url.hostname)||url.username||url.password)return el("span","Source link unavailable","source-link");
+        const link=el("a","Open first-party source","source-link");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";return link}
+      catch{return el("span","Source link unavailable","source-link")}
+    }
+    function renderResearchSources(data){
+      const sources=array(data.sources),grid=byId("research-source-grid");grid.replaceChildren();
+      txt("sources-count",fmt(sources.length)+" of "+fmt(data.total??sources.length)+" shown");
+      byId("load-all-sources").hidden=sources.length>=Number(data.total??sources.length);
+      const status=byId("sources-status");status.textContent="Pinned source ledger";status.className="pill good";
+      for(const item of sources.slice(0,20)){
+        const card=el("details",undefined,"research-source");
+        card.appendChild(el("summary",item.publisher||item.id||"Research source"));
+        add(card,el("p","Evidence plane: "+String(item.provenance||"source detail unavailable")),el("p",item.public_evidence||""),el("p","ARTEX process evidence: "+String(item.artex_process_evidence||"not supplied")),el("p","Limits: "+String(item.limits||"not supplied"),"source-limits"));
+        const uses=array(item.defensive_uses);
+        if(uses.length){card.appendChild(el("div","Defensive uses","section-kicker"));const chips=el("div",undefined,"chips");for(const use of uses.slice(0,8))chips.appendChild(el("span",use,"chip"));card.appendChild(chips)}
+        card.appendChild(el("p","Raw victim events: "+(item.raw_victim_event_export_public===true?"public export listed":"no public export")+" · Raw operator traces: "+(item.raw_operator_trace_export_public===true?"public export listed":"no public export"),"source-availability"));
+        card.appendChild(researchSourceAnchor(item.url));grid.appendChild(card);
+      }
+      if(!sources.length)grid.appendChild(el("div","No research sources available.","empty"));
+      txt("sources-integrity","Reviewed "+String(data.reviewed_utc||"date unavailable")+" · offline catalog SHA-256: "+String(data.asset_sha256||"unavailable")+" · "+String(data.calibration_status||"No calibrated ARTEX probability is supplied."));
+    }
+    async function loadResearchSources(){
+      try{app.researchSources=await api("/api/research/sources");renderResearchSources(app.researchSources)}
+      catch(error){const status=byId("sources-status");status.textContent="Ledger unavailable";status.className="pill bad";byId("research-source-grid").replaceChildren(el("div","The pinned research ledger could not be loaded: "+error.message,"empty"));txt("sources-integrity","Research provenance could not be verified by the local service.")}
+    }
+    async function loadAllSources(){
+      if(!app.researchSources)return;
+      const button=byId("load-all-sources");button.disabled=true;
+      try{
+        const original=app.researchSources,sources=array(original.sources).slice(),total=Math.min(100,Number(original.total)||sources.length);
+        while(sources.length<total){const page=await api("/api/research/sources?offset="+sources.length+"&limit=10");const next=array(page.sources);if(!next.length)break;sources.push(...next)}
+        app.researchSources={...original,sources};renderResearchSources(app.researchSources);
+      }catch(error){txt("sources-integrity","Research source page unavailable: "+error.message+". Previously loaded entries remain visible.")}
+      finally{button.disabled=false}
+    }
+    function renderDetail(data){
+      const caseData=data.case||{}, detail=byId("case-detail");detail.replaceChildren();
+      const head=el("div",undefined,"detail-head"),title=el("div",undefined,"detail-title");
+      add(title,el("h2",identity(caseData.entity)),el("span",caseData.review_priority||"review","priority "+priority(caseData.review_priority)));
+      add(head,el("div","04 · Evidence workbench","section-kicker"),title,el("div",caseData.incident_id||"","detail-id"),el("p",caseData.summary||"Behavioral lead for analyst review.","detail-summary"));
+      detail.appendChild(head);
+      const nav=el("div",undefined,"tabs");nav.setAttribute("role","tablist");nav.setAttribute("aria-label","Case views");
+      const views=[["findings","Findings & timeline"],["forecast","Next-action forecast"],["assessment","AI/ARTEX assessment"],["evidence","Cited evidence"],["expert","Expert reasoning"],["brief","CyberSentinel brief"]];
+      for(const [id,label] of views){const tab=el("button",label,"tab");tab.type="button";tab.setAttribute("role","tab");tab.setAttribute("aria-selected",app.selectedTab===id?"true":"false");tab.addEventListener("click",()=>{app.selectedTab=id;renderDetail(data)});nav.appendChild(tab)}
+      detail.appendChild(nav);
+      const panel=el("div",undefined,"tab-panel");panel.setAttribute("role","tabpanel");
+      if(app.selectedTab==="findings")renderFindings(panel,data);
+      if(app.selectedTab==="forecast")renderForecast(panel,data);
+      if(app.selectedTab==="assessment")renderAssessment(panel,data);
+      if(app.selectedTab==="evidence")renderEvidence(panel,data);
+      if(app.selectedTab==="expert")renderExpert(panel,data);
+      if(app.selectedTab==="brief")renderBrief(panel,data);
+      detail.appendChild(panel);
+    }
+    async function selectCase(id){
+      if(app.selectedId!==id)app.timelineExpanded=false;
+      app.selectedId=id;
+      for(const button of byId("case-list").querySelectorAll(".case-btn"))button.classList.toggle("selected",button.dataset.caseId===id);
+      const detail=byId("case-detail");detail.replaceChildren(el("div","Loading cited case evidence…","empty"));
+      try{const data=await api("/api/cases/"+encodeURIComponent(id));if(app.selectedId===id)renderDetail(data)}
+      catch(error){detail.replaceChildren(el("div","Case read failed: "+error.message,"empty"))}
+    }
+    async function refresh(){
+      if(location.protocol!=="http:"&&location.protocol!=="https:"){connection(false);notice("Open this console through the local CITADEL launcher to connect to the analysis service.",true);return}
+      if(session.startsWith("__CITADEL_")){connection(false);notice("The console session was not initialized by the local service.",true);return}
+      try{const overview=await api("/api/overview");app.overview=overview;connection(true);renderMode(overview);renderBridge(overview);renderMetrics(overview);renderTimeline(overview);renderCoverage(overview);renderOverlap(overview);renderCaseList(overview)}
+      catch(error){connection(false);notice("Could not read the local analysis service: "+error.message,true)}
+    }
+    async function importFile(){
+      if(app.readOnly){notice("This approved store is read-only in the console.",true);return}
+      const file=byId("file-input").files[0];if(!file)return;
+      if(file.size>8*1024*1024){notice("The export exceeds the 8 MiB console limit.",true);return}
+      const feed=byId("feed-id").value.trim();
+      if(!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$/.test(feed)){notice("Feed ID must contain 1–32 letters, digits, underscores, periods, or hyphens.",true);return}
+      busy(true);notice("Validating and analyzing "+file.name+"…");
+      try{
+        const query=new URLSearchParams({format:byId("format").value,profile:byId("profile").value,feed_id:feed});
+        const result=await api("/api/import?"+query,{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:file});
+        notice("Analyzed "+fmt(result.import?.accepted??0)+" records. Review coverage and cited findings before any response.");
+        app.selectedId=null;app.selectedTab="findings";app.timelineExpanded=false;await refresh();
+      }catch(error){const rows=array(error.details?.errors).slice(0,3).map(item=>"row "+item.row+" ("+item.code+"): "+item.message).join("; ");notice("Import rejected: "+error.message+(rows?" · "+rows:""),true)}
+      finally{busy(false)}
+    }
+    async function loadDemo(){
+      if(app.readOnly){notice("Synthetic reset is disabled for this approved store.",true);return}
+      busy(true);notice("Loading the labeled synthetic dataset…");
+      try{await api("/api/demo",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});notice("Synthetic dataset loaded. These cases exercise the real detector engine but are not field evidence.");app.selectedId=null;app.selectedTab="findings";app.timelineExpanded=false;await refresh()}
+      catch(error){notice("Synthetic dataset failed: "+error.message,true)}
+      finally{busy(false)}
+    }
+    byId("choose-file").addEventListener("click",()=>byId("file-input").click());
+    byId("file-input").addEventListener("change",event=>{
+      const file=event.target.files[0];txt("file-name",file?file.name+" · "+fmt(file.size)+" bytes":"No file selected");
+      if(file){const name=file.name.toLowerCase();byId("format").value=name.endsWith(".csv")?"csv":name.endsWith(".json")?"json":"jsonl"}
+      busy(false);
+    });
+    byId("import-button").addEventListener("click",importFile);
+    byId("demo-button").addEventListener("click",loadDemo);
+    byId("refresh-button").addEventListener("click",refresh);
+    byId("load-all-iocs").addEventListener("click",loadAllIocs);
+    byId("load-all-v16").addEventListener("click",loadAllV16);
+    byId("load-all-sources").addEventListener("click",loadAllSources);
+    refresh();
+    loadResearch();
+    loadResearchV16();
+    loadResearchSources();
+  </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+{
+  "schema_version": "real-incident-casebook/1.0",
+  "curated_as_of": "2026-11-30",
+  "real_artex_parity_status": "not_established",
+  "cases": [
+    {
+      "case_id": "divd_2026",
+      "title": "DIVD Zammad intrusion and forensic reconstruction",
+      "incident_type": "victim_confirmed_intrusion",
+      "observed_period_utc": "2026-09-21 through 2026-09-22",
+      "public_record_grade": "first_party_forensic_report_with_derived_artifact_inventory",
+      "attribution": {
+        "assessment": "likely_artex_family",
+        "evidence": "DIVD states ARTEX was used; Merlon's forensic report assesses likely use from an ARTEX-named account and token, intent-style artifact names, and extensive agent-written output.",
+        "limit": "No authenticated ARTEX runtime, agent prompt stream, or protected victim-to-controller linkage is published. The forensic conclusion is an assessment, not a build-level identification."
+      },
+      "sources": [
+        {
+          "publisher": "Dutch Institute for Vulnerability Disclosure",
+          "title": "We got hacked, here's everything we know",
+          "url": "https://www.divd.nl/hacked/",
+          "publication_date": "2026-11-25",
+          "artifact_type": "first_party_incident_hub"
+        },
+        {
+          "publisher": "DIVD, Merlon, and NVISO",
+          "title": "DIVD-2026-00014 forensic report, version 1.5",
+          "url": "https://csirt.divd.nl/downloads/DIVD-2026-00014/DIVD-2026-00014-forensics-report.pdf",
+          "publication_date": "2026-11-25",
+          "artifact_type": "public_redacted_forensic_pdf",
+          "sha256": "4414ba07e2dbaa1e4caf51f7407f109ca7b711c1385b8fb6fa307bc9f88504e9"
+        }
+      ],
+      "observations": [
+        {
+          "observation_id": "initial_access_and_alert",
+          "statement": "DIVD reports entry through two Zammad vulnerabilities and a monitoring alert about 15 minutes after initial access.",
+          "evidence_kind": "victim_reported_timeline",
+          "source_url": "https://www.divd.nl/hacked/"
+        },
+        {
+          "observation_id": "agent_written_artifacts",
+          "statement": "The responders counted 990 attacker-written scripts during the roughly 26-hour intrusion and documented intent-style names and ARTEX-named artifacts.",
+          "evidence_kind": "forensic_reported_artifact_count",
+          "source_url": "https://csirt.divd.nl/downloads/DIVD-2026-00014/DIVD-2026-00014-forensics-report.pdf"
+        },
+        {
+          "observation_id": "exfil_inventory",
+          "statement": "The forensic report counts 2,806 files exfiltrated via DIVD's reverse proxy and lists observed files with timestamps in Appendix 15.6. This is a derived forensic outcome inventory, not original proxy records.",
+          "evidence_kind": "forensic_reported_artifact_inventory",
+          "source_url": "https://csirt.divd.nl/downloads/DIVD-2026-00014/DIVD-2026-00014-forensics-report.pdf"
+        }
+      ],
+      "validation_uses": [
+        "Review stage ordering and source-cited response decisions against a real victim case.",
+        "Use the published exfil inventory as an outcome reference, with its documented collection scope."
+      ],
+      "gaps": [
+        "Original application and proxy events, collector receipts, and independent negative controls are not public.",
+        "The report says contemporaneous packet logging was not in place; its later PCAP reconstruction is not an original ingress capture.",
+        "The appendix does not establish full coverage of all possible exfiltration channels."
+      ],
+      "direct_replay_eligible": false
+    },
+    {
+      "case_id": "bitrise_2026",
+      "title": "Bitrise multi-stage intrusion and rejected return",
+      "incident_type": "victim_confirmed_intrusion",
+      "observed_period_utc": "2026-10-25 through 2026-11-18",
+      "public_record_grade": "first_party_redacted_event_timeline",
+      "attribution": {
+        "assessment": "victim_assessed_artex_family",
+        "evidence": "Bitrise compared observed client strings and numbered artifact names with ARTEX-family source behavior and reported an operator directing ARTEX at its systems.",
+        "limit": "Published markers support a tool-family assessment. No authenticated operator runtime export or build digest is attached to the victim logs."
+      },
+      "sources": [
+        {
+          "publisher": "Bitrise",
+          "title": "Anatomy of an AI-driven attack: What ARTEX looks like in action",
+          "url": "https://bitrise.io/artex-incident-report",
+          "publication_date": "2026-11-19",
+          "artifact_type": "first_party_incident_report_with_redacted_excerpts"
+        }
+      ],
+      "observations": [
+        {
+          "observation_id": "dormant_identity_to_cloud_key",
+          "statement": "Bitrise dates a dormant internal test-bot sign-in to 11:46:48 UTC on November 13 and the first cloud API call from an attacker address with a service-account key to 11:57:25 UTC, a 10 minute 37 second interval. The exact secret-to-key linkage is inferred from timing because secret values were not logged.",
+          "evidence_kind": "victim_reported_timeline_with_inferred_link",
+          "source_url": "https://bitrise.io/artex-incident-report"
+        },
+        {
+          "observation_id": "cloud_audit_scope",
+          "statement": "Bitrise counted 8,725 cloud audit entries from attacker addresses through November 14 across 72 attempted identities; the full records are not released.",
+          "evidence_kind": "victim_reported_aggregate",
+          "source_url": "https://bitrise.io/artex-incident-report"
+        },
+        {
+          "observation_id": "return_attempts",
+          "statement": "The public November 18 chart contains 33 summarized timeline entries, including 19 denied Google Cloud requests. Several entries aggregate multiple requests over a time range.",
+          "evidence_kind": "victim_published_derived_timeline",
+          "source_url": "https://bitrise.io/artex-incident-report"
+        }
+      ],
+      "validation_uses": [
+        "Review cross-feed identity, application, and cloud sequencing with explicit inferred links.",
+        "Exercise analyst distinction between denied attempts, successful sign-up, and sensitive data access."
+      ],
+      "gaps": [
+        "The 8,725 cloud audit records, original application events, and collector receipts are not published.",
+        "The report's JSON and CSV downloads contain indicators, not a complete event export.",
+        "The 33 timeline entries are summaries and cannot be expanded into exact per-request telemetry without invention."
+      ],
+      "direct_replay_eligible": false
+    },
+    {
+      "case_id": "previdian_monai_2026",
+      "title": "Previdian MONAI Label honeypot exploitation",
+      "incident_type": "first_party_honeypot_observation",
+      "observed_period_utc": "2026-11-26 through 2026-11-27",
+      "public_record_grade": "first_party_honeypot_aggregates_and_excerpts",
+      "attribution": {
+        "assessment": "moderate_artex_link",
+        "evidence": "Previdian observed ARTEX identifiers in user agents, bodies, filenames, and multipart boundaries, and rated framework involvement moderate confidence.",
+        "limit": "Attacker-controlled marker strings do not prove the framework ran or that AI agents made decisions; autonomy was not established."
+      },
+      "sources": [
+        {
+          "publisher": "Previdian Threat Intelligence",
+          "title": "Uncovering an ARTEX-Linked Offensive Operation in the Wild",
+          "url": "https://blog.previdian.com/uncovering-an-artex-linked-offensive-operation-in-the-wild/",
+          "publication_date": "2026-11-27",
+          "artifact_type": "first_party_honeypot_report"
+        }
+      ],
+      "observations": [
+        {
+          "observation_id": "request_volume",
+          "statement": "Previdian captured 454 HTTP requests over nearly four hours, including 47 request bodies containing ARTEX strings.",
+          "evidence_kind": "honeypot_reported_aggregate",
+          "source_url": "https://blog.previdian.com/uncovering-an-artex-linked-offensive-operation-in-the-wild/"
+        },
+        {
+          "observation_id": "verified_exploitation",
+          "statement": "Honeypot application logs confirmed attacker-supplied code executed with root privileges inside the container; a reverse shell and container escape were not confirmed.",
+          "evidence_kind": "honeypot_reported_outcome",
+          "source_url": "https://blog.previdian.com/uncovering-an-artex-linked-offensive-operation-in-the-wild/"
+        }
+      ],
+      "validation_uses": [
+        "Ground an exploitation-chain scenario in a real sensor observation while preserving attribution uncertainty.",
+        "Compare reported request volume with local bounded-processing capacity tests."
+      ],
+      "gaps": [
+        "The full 454-request record set and collector receipts are not published.",
+        "The source is a honeypot case, not an enterprise victim capture."
+      ],
+      "direct_replay_eligible": false
+    },
+    {
+      "case_id": "eye_security_2026",
+      "title": "Eye Security multi-cloud ARTEX-attributed response",
+      "incident_type": "responder_reported_intrusion",
+      "observed_period_utc": "2026-11",
+      "public_record_grade": "first_party_responder_aggregates_anonymous_victim",
+      "attribution": {
+        "assessment": "responder_assessed_artex_family",
+        "evidence": "Eye Security reports ARTEX markers in victim artifacts and logs and describes reverse engineering a framework-specific response string during the case.",
+        "limit": "The victim is anonymous; original sensor logs and recovered runtime evidence are not public. The proposed framework-specific response is an incident observation, not a validated general control."
+      },
+      "sources": [
+        {
+          "publisher": "Eye Security",
+          "title": "The ARTEX Attack and Our Incident Response with AI Agents",
+          "url": "https://eye.security/blog/ai-vs-ai-artex-autonomous-attack-incident-response/",
+          "publication_date": "2026-11-24",
+          "artifact_type": "first_party_responder_report"
+        }
+      ],
+      "observations": [
+        {
+          "observation_id": "tempo_and_rotation",
+          "statement": "Eye Security reports about 496,000 requests through one attacker tunnel, a peak of 9,251 requests in one minute, and more than 100 residential proxy IPs.",
+          "evidence_kind": "responder_reported_aggregate",
+          "source_url": "https://eye.security/blog/ai-vs-ai-artex-autonomous-attack-incident-response/"
+        },
+        {
+          "observation_id": "parallel_persistence",
+          "statement": "Eye Security reports 119 CI runner sign-ups in one night, illustrating parallel persistence attempts.",
+          "evidence_kind": "responder_reported_aggregate",
+          "source_url": "https://eye.security/blog/ai-vs-ai-artex-autonomous-attack-incident-response/"
+        }
+      ],
+      "validation_uses": [
+        "Use the reported peak as a synthetic load target, never as measured local field parity.",
+        "Test source-rotation and shared-tunnel defensive hypotheses with independently labeled authorized controls."
+      ],
+      "gaps": [
+        "The original 496,000-request stream, benign controls, and collector receipts are not public.",
+        "Published aggregates cannot establish which specific CounterChain rule would have led before the next adversary stage."
+      ],
+      "direct_replay_eligible": false
+    }
+  ]
+}
